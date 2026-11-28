@@ -1,22 +1,34 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { PedidoService } from '../services/pedidoService'
 
 export function usePedidos() {
     const { usuario } = useAuth()
     const [pedidos, setPedidos] = useState([])
+    const [cargando, setCargando] = useState(true)
 
     useEffect(() => {
-        if (!usuario?.email) {
+        if (!usuario) {
             setPedidos([])
+            setCargando(false)
             return
         }
 
-        const todosLosPedidos = JSON.parse(localStorage.getItem('tienda_pedidos') || '[]')
-        const emailUsuario = usuario.email.toLowerCase()
-        setPedidos(
-            todosLosPedidos.filter((p) => p.cliente?.email?.toLowerCase() === emailUsuario)
-        )
+        let activo = true
+        PedidoService.listarMisPedidos()
+            .then((lista) => {
+                if (activo) setPedidos(lista)
+            })
+            .catch((err) => {
+                console.error('Error al cargar mis pedidos:', err)
+                if (activo) setPedidos([])
+            })
+            .finally(() => {
+                if (activo) setCargando(false)
+            })
+
+        return () => { activo = false }
     }, [usuario])
 
-    return { pedidos }
+    return { pedidos, cargando }
 }

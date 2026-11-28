@@ -18,6 +18,7 @@ export function Checkout() {
         direccion,
         setDireccion,
         errores,
+        enviando,
         manejarEnvio
     } = useCheckout()
 
@@ -44,15 +45,19 @@ export function Checkout() {
                         <div className="card shadow-sm border-0 bg-light p-4">
                             <h3 className="h5 fw-bold mb-3">Resumen de la orden</h3>
                             <ul className="list-group list-group-flush mb-3 bg-transparent">
-                                {carrito.items.map(item => (
-                                    <li key={item.producto.id} className="list-group-item bg-transparent d-flex justify-content-between lh-sm px-0">
-                                        <div>
-                                            <h6 className="my-0">{item.producto.nombreDelProducto}</h6>
-                                            <small className="text-muted">Cantidad: {item.cantidad}</small>
-                                        </div>
-                                        <span className="text-muted">{formatoPrecio(item.producto.pVentaClp * item.cantidad)}</span>
-                                    </li>
-                                ))}
+                                {carrito.items.map(item => {
+                                    const nombreProd = item.producto.nombre || item.producto.nombreDelProducto
+                                    const precioUnit = item.producto.precio ?? item.producto.pVentaClp ?? 0
+                                    return (
+                                        <li key={item.producto.id} className="list-group-item bg-transparent d-flex justify-content-between lh-sm px-0">
+                                            <div>
+                                                <h6 className="my-0">{nombreProd}</h6>
+                                                <small className="text-muted">Cantidad: {item.cantidad}</small>
+                                            </div>
+                                            <span className="text-muted">{formatoPrecio(precioUnit * item.cantidad)}</span>
+                                        </li>
+                                    )
+                                })}
                             </ul>
                             <div className="d-flex justify-content-between border-top pt-3 fw-bold fs-5">
                                 <span>Total (CLP)</span>
@@ -89,11 +94,16 @@ export function Checkout() {
                                 />
 
                                 <div className="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
-                                    <button type="button" className="btn btn-outline-secondary" onClick={() => navigate('/carrito')}>
+                                    <button 
+                                        type="button" 
+                                        className="btn btn-outline-secondary" 
+                                        onClick={() => navigate('/carrito')}
+                                        disabled={enviando}
+                                    >
                                         Volver al carro
                                     </button>
-                                    <Boton type="submit" variant="warning" className="px-5 fw-bold">
-                                        Pagar y Confirmar
+                                    <Boton type="submit" variant="warning" className="px-5 fw-bold" disabled={enviando}>
+                                        {enviando ? 'Procesando solicitud...' : 'Pagar y Confirmar'}
                                     </Boton>
                                 </div>
                             </form>
