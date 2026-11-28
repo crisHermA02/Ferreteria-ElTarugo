@@ -1,63 +1,65 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCarrito } from '../context/CarritoContext'
-import { useAuth } from '../context/AuthContext' 
+import { useAuth } from '../context/AuthContext'
+import { PedidoService } from '../services/pedidoService'
 import { validarObligatorio, validarEmail } from '../utils/validaciones'
 
 export function useCheckout() {
     const carrito = useCarrito()
     const navigate = useNavigate()
-    const { usuario } = useAuth() 
+    const { usuario } = useAuth()
 
-    const [nombre, setNombre] = useState(usuario?.nombre || '')
+    const [nombre, setNombre] = useState(usuario?.nombre || usuario?.nombre_user || '')
     const [email, setEmail] = useState(usuario?.email || '')
     const [direccion, setDireccion] = useState(usuario?.direccion || '')
     const [errores, setErrores] = useState({})
+    const [enviando, setEnviando] = useState(false)
 
     useEffect(() => {
         if (usuario) {
-            setNombre(usuario.nombre || '')
+            setNombre(usuario.nombre || usuario.nombre_user || '')
             setEmail(usuario.email || '')
             setDireccion(usuario.direccion || '')
         }
     }, [usuario])
 
-    function manejarEnvio(e) {
+    async function manejarEnvio(e) {
         e.preventDefault()
+
+        if (!usuario) {
+            navigate('/login')
+            return
+        }
 
         const nuevosErrores = {
             nombre: validarObligatorio(nombre, 'El nombre es obligatorio'),
             email: validarEmail(email),
             direccion: validarObligatorio(direccion, 'La dirección es obligatoria para el envío')
         }
-        
-        setErrores(nuevosErrores)
 
+        setErrores(nuevosErrores)
         const sinErrores = Object.values(nuevosErrores).every((err) => err === '')
 
-        if (sinErrores) {
-            const esExito = Math.random() > 0.1 
-            
-            if (esExito) {
-                const numeroOrden = Math.floor(Math.random() * 1000000)
-                
-                const nuevaOrden = {
-                    id: numeroOrden,
-                    fecha: new Date().toISOString(),
-                    items: [...carrito.items],
-                    total: carrito.totalPrecio,
-                    cliente: { nombre, email, direccion },
-                    estado: 'En preparación'
-                }
+        if (!sinErrores || enviando) return
 
-                const pedidosExistentes = JSON.parse(localStorage.getItem('tienda_pedidos') || '[]')
-                localStorage.setItem('tienda_pedidos', JSON.stringify([nuevaOrden, ...pedidosExistentes]))
+        try {
+            setEnviando(true)
+            const totalCompra = carrito.totalPrecio
 
-                carrito.clear()
-                navigate(`/resultado?estado=exito&orden=${numeroOrden}&total=${carrito.totalPrecio}`)
-            } else {
-                navigate('/resultado?estado=error')
-            }
+            const respuesta = await PedidoService.crear({
+                items: carrito.items,
+                direccion
+            })
+
+            const numeroOrden = respuesta.pedido?.numero_orden || respuesta.pedido?.id_pedido
+            carrito.clear()
+            navigate(`/resultado?estado=exito&orden=${numeroOrden}&total=${totalCompra}`)
+        } catch (error) {
+            console.error('Error al procesar checkout:', error)
+            navigate('/resultado?estado=error')
+        } finally {
+            setEnviando(false)
         }
     }
 
@@ -71,6 +73,7 @@ export function useCheckout() {
         direccion,
         setDireccion,
         errores,
+        enviando,
         manejarEnvio
     }
 }

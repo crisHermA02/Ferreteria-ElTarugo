@@ -1,32 +1,68 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Row, Col } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
 import { ReportesTarjetasMetricas } from '../../components/molecules/ReportesTarjetasMetricas'
 import { FormularioPerfilAdmin } from '../../components/molecules/FormularioPerfilAdmin'
 import { ResumenInventarioAdmin } from '../../components/molecules/ResumenInventarioAdmin'
 import { useAuth } from '../../context/AuthContext'
+import { useProductos } from '../../context/ProductosContext'
+import { PedidoService } from '../../services/pedidoService'
+import { api } from '../../services/api'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
 
 export function ReportesPerfilAdmin() {
   useTituloPagina('Reportes y Perfil de Administración')
   const { usuario } = useAuth()
+  const { productos } = useProductos()
 
-  const [nombreAdmin, setNombreAdmin] = useState(usuario?.nombre || 'Administrador')
+  const [nombreAdmin, setNombreAdmin] = useState(usuario?.nombre || usuario?.nombre_user || 'Administrador')
   const [emailAdmin, setEmailAdmin] = useState(usuario?.email || 'admin@eltarugo.cl')
   const [mensajeGuardado, setMensajeGuardado] = useState(false)
+  const [pedidos, setPedidos] = useState([])
 
-  const pedidos = JSON.parse(localStorage.getItem('tienda_pedidos') || '[]')
-  const productos = JSON.parse(localStorage.getItem('productos') || '[]')
+  useEffect(() => {
+    if (usuario) {
+      setNombreAdmin(usuario.nombre || usuario.nombre_user || 'Administrador')
+      setEmailAdmin(usuario.email || '')
+    }
+  }, [usuario])
 
-  const totalVentas = pedidos.reduce((acc, p) => acc + (p.total || 0), 0)
-  const promedioOrden = pedidos.length > 0 ? Math.round(totalVentas / pedidos.length) : 0
+  useEffect(() => {
+    let activo = true
+    PedidoService.listarTodos()
+      .then((lista) => {
+        if (activo) setPedidos(lista)
+      })
+      .catch((err) => {
+        console.error('Error al cargar métricas de pedidos:', err)
+      })
 
-  function guardarPerfil(e) {
+    return () => {
+      activo = false
+    }
+  }, [])
+  const pedidosValidos = pedidos.filter((p) => p.estado !== 'Cancelado')
+  const totalVentas = pedidosValidos.reduce((acc, p) => acc + Number(p.total || 0), 0)
+  const promedioOrden = pedidosValidos.length > 0 ? Math.round(totalVentas / pedidosValidos.length) : 0
+
+  async function guardarPerfil(e) {
     e.preventDefault()
-    const usuarioActualizado = { ...usuario, nombre: nombreAdmin, email: emailAdmin }
-    localStorage.setItem('tienda_usuario', JSON.stringify(usuarioActualizado))
-    setMensajeGuardado(true)
-    setTimeout(() => setMensajeGuardado(false), 3000)
+    try {
+      const idAdmin = usuario?.id || usuario?.id_user
+      if (idAdmin) {
+        await api.put(`/usuarios/${idAdmin}`, {
+          nombre_user: nombreAdmin,
+          email: emailAdmin,
+        })
+      }
+
+      const usuarioActualizado = { ...usuario, nombre: nombreAdmin, nombre_user: nombreAdmin, email: emailAdmin }
+      localStorage.setItem('usuario_sesion', JSON.stringify(usuarioActualizado))
+      setMensajeGuardado(true)
+      setTimeout(() => setMensajeGuardado(false), 3000)
+    } catch (err) {
+      console.error('Error al actualizar perfil de administrador:', err)
+    }
   }
 
   return (
