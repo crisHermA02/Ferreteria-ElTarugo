@@ -5,7 +5,13 @@ export function FormularioPerfilAdmin({
   setNombreAdmin,
   emailAdmin,
   setEmailAdmin,
+  telefonoAdmin,
+  setTelefonoAdmin,
+  contrasenaAdmin,
+  setContrasenaAdmin,
   mensajeGuardado,
+  errorGuardado,
+  guardando,
   onGuardar
 }) {
   return (
@@ -19,27 +25,30 @@ export function FormularioPerfilAdmin({
             ✓ Datos actualizados correctamente.
           </div>
         )}
+        {errorGuardado && (
+          <div className="alert alert-danger py-2 rounded-3 small mb-3">
+            {errorGuardado}
+          </div>
+        )}
         <Form onSubmit={onGuardar}>
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">Nombre Completo</Form.Label>
-            <Form.Control
-              type="text"
-              value={nombreAdmin}
-              onChange={(e) => setNombreAdmin(e.target.value)}
-              required
-            />
+            <Form.Control type="text" value={nombreAdmin} onChange={(e) => setNombreAdmin(e.target.value)} required />
+          </Form.Group>
+          <Form.Group className="mb-3">
+            <Form.Label className="fw-semibold">Correo Electrónico</Form.Label>
+            <Form.Control type="email" value={emailAdmin} onChange={(e) => setEmailAdmin(e.target.value)} required />
+          </Form.Group>
+          <Form.Group className="mb-3">
+            <Form.Label className="fw-semibold">Teléfono</Form.Label>
+            <Form.Control type="text" placeholder="+56 9 1234 5678" value={telefonoAdmin} onChange={(e) => setTelefonoAdmin(e.target.value)} />
           </Form.Group>
           <Form.Group className="mb-4">
-            <Form.Label className="fw-semibold">Correo Electrónico</Form.Label>
-            <Form.Control
-              type="email"
-              value={emailAdmin}
-              onChange={(e) => setEmailAdmin(e.target.value)}
-              required
-            />
+            <Form.Label className="fw-semibold">Nueva Contraseña (opcional)</Form.Label>
+            <Form.Control type="password" placeholder="Dejar en blanco para mantener actual" minLength={6} value={contrasenaAdmin} onChange={(e) => setContrasenaAdmin(e.target.value)} />
           </Form.Group>
-          <Button type="submit" variant="warning" className="fw-bold w-100">
-            Actualizar Datos
+          <Button type="submit" variant="warning" className="fw-bold w-100" disabled={guardando}>
+            {guardando ? 'Guardando...' : 'Actualizar Datos'}
           </Button>
         </Form>
       </Card.Body>

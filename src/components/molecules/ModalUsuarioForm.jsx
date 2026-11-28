@@ -16,6 +16,7 @@ export function ModalUsuarioForm({ show, onHide, usuario, onGuardar }) {
     const datos = {
       nombre: formData.get('nombre'),
       email: formData.get('email'),
+      contrasena: formData.get('contrasena'),
       rut: formData.get('rut'),
       telefono: formData.get('telefono'),
       rol: formData.get('rol'),
@@ -35,47 +36,24 @@ export function ModalUsuarioForm({ show, onHide, usuario, onGuardar }) {
         <Modal.Body className="p-4">
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">Nombre Completo</Form.Label>
-            <Form.Control
-              type="text"
-              name="nombre"
-              defaultValue={usuario?.nombre_user || usuario?.nombre || ''}
-              required
-            />
+            <Form.Control type="text" name="nombre" defaultValue={usuario?.nombre_user || usuario?.nombre || ''} required />
           </Form.Group>
-
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">Correo Electrónico</Form.Label>
-            <Form.Control
-              type="email"
-              name="email"
-              defaultValue={usuario?.email || ''}
-              required
-              disabled={esEdicion}
-            />
+            <Form.Control type="email" name="email" defaultValue={usuario?.email || ''} required disabled={esEdicion} />
           </Form.Group>
-
+          <Form.Group className="mb-3">
+            <Form.Label className="fw-semibold">{esEdicion ? 'Nueva Contraseña (opcional)' : 'Contraseña'}</Form.Label>
+            <Form.Control type="password" name="contrasena" placeholder={esEdicion ? 'Dejar en blanco para mantener actual' : 'Mínimo 6 caracteres'} minLength={6} required={!esEdicion} />
+          </Form.Group>
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">RUT</Form.Label>
-            <Form.Control
-              type="text"
-              name="rut"
-              placeholder="12.345.678-9"
-              defaultValue={usuario?.rut_user || usuario?.rut || ''}
-              required={!esEdicion}
-              disabled={esEdicion}
-            />
+            <Form.Control type="text" name="rut" placeholder="12.345.678-9" defaultValue={usuario?.rut_user || usuario?.rut || ''} required={!esEdicion} disabled={esEdicion} />
           </Form.Group>
-
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">Teléfono</Form.Label>
-            <Form.Control
-              type="text"
-              name="telefono"
-              placeholder="+56 9 1234 5678"
-              defaultValue={usuario?.telefono_user || usuario?.telefono || ''}
-            />
+            <Form.Control type="text" name="telefono" placeholder="+56 9 1234 5678" defaultValue={usuario?.telefono_user || usuario?.telefono || ''} />
           </Form.Group>
-
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">Rol</Form.Label>
             <Form.Select name="rol" defaultValue={rolInicial}>
@@ -84,24 +62,14 @@ export function ModalUsuarioForm({ show, onHide, usuario, onGuardar }) {
               <option value="Contratista">Contratista</option>
             </Form.Select>
           </Form.Group>
-
           <Form.Group className="mb-3">
             <Form.Label className="fw-semibold">Dirección</Form.Label>
-            <Form.Control
-              type="text"
-              name="direccion"
-              placeholder="Alias, Calle y número, Comuna, Código postal"
-              defaultValue={usuario?.direccion || ''}
-            />
+            <Form.Control type="text" name="direccion" placeholder="Alias, Calle y número, Comuna, Código postal" defaultValue={usuario?.direccion || ''} />
           </Form.Group>
         </Modal.Body>
         <Modal.Footer className="border-0 bg-light">
-          <Button variant="outline-secondary" onClick={onHide}>
-            Cancelar
-          </Button>
-          <Button type="submit" variant="warning" className="fw-bold">
-            Guardar
-          </Button>
+          <Button variant="outline-secondary" onClick={onHide}>Cancelar</Button>
+          <Button type="submit" variant="warning" className="fw-bold">Guardar</Button>
         </Modal.Footer>
       </Form>
     </Modal>

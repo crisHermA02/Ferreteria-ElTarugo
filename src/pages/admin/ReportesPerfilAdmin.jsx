@@ -7,7 +7,7 @@ import { ResumenInventarioAdmin } from '../../components/molecules/ResumenInvent
 import { useAuth } from '../../context/AuthContext'
 import { useProductos } from '../../context/ProductosContext'
 import { PedidoService } from '../../services/pedidoService'
-import { api } from '../../services/api'
+import { api, obtenerMensajeError } from '../../services/api'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
 
 export function ReportesPerfilAdmin() {
@@ -17,51 +17,66 @@ export function ReportesPerfilAdmin() {
 
   const [nombreAdmin, setNombreAdmin] = useState(usuario?.nombre || usuario?.nombre_user || 'Administrador')
   const [emailAdmin, setEmailAdmin] = useState(usuario?.email || 'admin@eltarugo.cl')
+  const [telefonoAdmin, setTelefonoAdmin] = useState(usuario?.telefono_user || usuario?.telefono || '')
+  const [contrasenaAdmin, setContrasenaAdmin] = useState('')
   const [mensajeGuardado, setMensajeGuardado] = useState(false)
+  const [errorGuardado, setErrorGuardado] = useState('')
+  const [guardando, setGuardando] = useState(false)
   const [pedidos, setPedidos] = useState([])
 
   useEffect(() => {
     if (usuario) {
       setNombreAdmin(usuario.nombre || usuario.nombre_user || 'Administrador')
       setEmailAdmin(usuario.email || '')
+      setTelefonoAdmin(usuario.telefono_user || usuario.telefono || '')
     }
   }, [usuario])
 
   useEffect(() => {
     let activo = true
     PedidoService.listarTodos()
-      .then((lista) => {
-        if (activo) setPedidos(lista)
-      })
-      .catch((err) => {
-        console.error('Error al cargar métricas de pedidos:', err)
-      })
-
-    return () => {
-      activo = false
-    }
+      .then((lista) => { if (activo) setPedidos(lista) })
+      .catch((err) => console.error('Error al cargar métricas de pedidos:', err))
+    return () => { activo = false }
   }, [])
+
   const pedidosValidos = pedidos.filter((p) => p.estado !== 'Cancelado')
   const totalVentas = pedidosValidos.reduce((acc, p) => acc + Number(p.total || 0), 0)
   const promedioOrden = pedidosValidos.length > 0 ? Math.round(totalVentas / pedidosValidos.length) : 0
 
   async function guardarPerfil(e) {
     e.preventDefault()
+    setErrorGuardado('')
+    setMensajeGuardado(false)
+    setGuardando(true)
     try {
       const idAdmin = usuario?.id || usuario?.id_user
-      if (idAdmin) {
-        await api.put(`/usuarios/${idAdmin}`, {
-          nombre_user: nombreAdmin,
-          email: emailAdmin,
-        })
+      const payload = {
+        nombre_user: nombreAdmin.trim(),
+        email: emailAdmin.trim().toLowerCase(),
+        telefono_user: telefonoAdmin.trim() || null,
+        ...(contrasenaAdmin.trim() ? { contrasena: contrasenaAdmin.trim() } : {})
       }
 
-      const usuarioActualizado = { ...usuario, nombre: nombreAdmin, nombre_user: nombreAdmin, email: emailAdmin }
+      if (idAdmin) {
+        await api.put(`/usuarios/${idAdmin}`, payload)
+      }
+
+      const usuarioActualizado = {
+        ...usuario,
+        nombre: payload.nombre_user,
+        nombre_user: payload.nombre_user,
+        email: payload.email,
+        telefono_user: payload.telefono_user
+      }
       localStorage.setItem('usuario_sesion', JSON.stringify(usuarioActualizado))
+      setContrasenaAdmin('')
       setMensajeGuardado(true)
       setTimeout(() => setMensajeGuardado(false), 3000)
     } catch (err) {
-      console.error('Error al actualizar perfil de administrador:', err)
+      setErrorGuardado(obtenerMensajeError(err))
+    } finally {
+      setGuardando(false)
     }
   }
 
@@ -85,7 +100,13 @@ export function ReportesPerfilAdmin() {
             setNombreAdmin={setNombreAdmin}
             emailAdmin={emailAdmin}
             setEmailAdmin={setEmailAdmin}
+            telefonoAdmin={telefonoAdmin}
+            setTelefonoAdmin={setTelefonoAdmin}
+            contrasenaAdmin={contrasenaAdmin}
+            setContrasenaAdmin={setContrasenaAdmin}
             mensajeGuardado={mensajeGuardado}
+            errorGuardado={errorGuardado}
+            guardando={guardando}
             onGuardar={guardarPerfil}
           />
         </Col>
