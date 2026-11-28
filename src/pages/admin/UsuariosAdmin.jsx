@@ -6,13 +6,23 @@ import { ModalUsuarioForm } from '../../components/molecules/ModalUsuarioForm'
 import { TarjetaMensaje } from '../../components/molecules/tarjeta-mensaje'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
 import { Boton } from '../../components/atoms/boton'
-import { api, obtenerMensajeError } from '../../services/api'
+import { obtenerMensajeError } from '../../services/api'
+import {
+  listarUsuarios,
+  crearUsuario,
+  actualizarUsuario,
+  eliminarUsuario,
+} from '../../services/UsuarioService'
+import {
+  crearUsuarioRequestDto,
+  actualizarUsuarioRequestDto,
+} from '../../dto/usuario.dto'
 
 const NOMBRES_ROLES = {
   1: 'Administrador',
   2: 'Cliente',
   3: 'Contratista'
-};
+}
 
 export function UsuariosAdmin() {
   useTituloPagina('Gestión de Usuarios')
@@ -26,7 +36,7 @@ export function UsuariosAdmin() {
 
   const cargarUsuarios = async () => {
     try {
-      const { data } = await api.get('/usuarios')
+      const data = await listarUsuarios()
       setUsuarios(data)
     } catch (err) {
       setError(obtenerMensajeError(err))
@@ -39,9 +49,11 @@ export function UsuariosAdmin() {
     setError('')
     try {
       if (usuarioEditar) {
-        await api.put(`/usuarios/${usuarioEditar.id_user || usuarioEditar.id}`, datos)
+        const dto = actualizarUsuarioRequestDto(datos)
+        await actualizarUsuario(usuarioEditar.id_user || usuarioEditar.id, dto)
       } else {
-        const { data } = await api.post('/usuarios', datos)
+        const dto = crearUsuarioRequestDto(datos)
+        const data = await crearUsuario(dto)
         if (data.contrasena_temporal) {
           setClaveTemporal({ email: data.usuario.email, clave: data.contrasena_temporal })
         }
@@ -58,7 +70,7 @@ export function UsuariosAdmin() {
     const id = usuarioEliminar.id_user || usuarioEliminar.id
     setError('')
     try {
-      await api.delete(`/usuarios/${id}`)
+      await eliminarUsuario(id)
       cargarUsuarios()
       setUsuarioEliminar(null)
     } catch (err) {

@@ -1,8 +1,8 @@
 import { api, obtenerMensajeError } from './api'
 
-export async function autenticarUsuario(email, clave) {
+export async function autenticarUsuario(credencialesDto) {
   try {
-    const { data } = await api.post('/auth/login', { email, contrasena: clave })
+    const { data } = await api.post('/auth/login', credencialesDto)
 
     localStorage.setItem('token', data.token)
     localStorage.setItem('usuario_sesion', JSON.stringify(data.usuario))
@@ -19,9 +19,9 @@ export function cerrarSesion() {
   localStorage.removeItem('usuario_sesion')
 }
 
-export async function registrarUsuario(usuarioDatos) {
+export async function registrarUsuario(usuarioDto) {
   try {
-    const { data } = await api.post('/auth/registro', usuarioDatos)
+    const { data } = await api.post('/auth/registro', usuarioDto)
     return { ok: true, mensaje: data.mensaje }
   } catch (error) {
     console.error('Error en el registro:', error)

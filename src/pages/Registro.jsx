@@ -6,6 +6,7 @@ import { FormularioRegistro } from '../components/organism/formularioRegistro'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useAuth } from '../context/AuthContext'
 import { registrarUsuario, autenticarUsuario } from '../services/AuthService'
+import { registroRequestDto, loginRequestDto } from '../dto/auth.dto'
 
 export default function Registro() {
   const navigate = useNavigate()
@@ -15,23 +16,17 @@ export default function Registro() {
   const [error, setError] = useState('')
   const [exito, setExito] = useState(false)
 
-  async function manejarRegistro({ nombre, email, clave }) {
+  async function manejarRegistro(datosFormulario) {
     setError('')
     setExito(false)
-    const payload = {
-      email: email,
-      nombre_user: nombre,
-      contrasena: clave,
-      rut_user: "Sin RUT",
-      telefono_user: "Sin teléfono",
-      id_rol: 2
-    }
 
-    const resultado = await registrarUsuario(payload)
+    const dtoRegistro = registroRequestDto(datosFormulario)
+    const resultado = await registrarUsuario(dtoRegistro)
 
     if (resultado.ok) {
       setExito(true)
-      const resLogin = await autenticarUsuario(email, clave)
+      const dtoLogin = loginRequestDto(datosFormulario)
+      const resLogin = await autenticarUsuario(dtoLogin)
 
       if (resLogin.ok && resLogin.usuario) {
         login(resLogin.usuario)

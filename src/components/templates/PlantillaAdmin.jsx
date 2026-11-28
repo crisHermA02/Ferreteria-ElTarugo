@@ -1,6 +1,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Container, Row, Col, Nav } from 'react-bootstrap'
 import { useAuth } from '../../context/AuthContext'
+import logoAdmin from '../../assets/img/logo-2.png'
 
 export function PlantillaAdmin({ children }) {
   const { usuario, logout } = useAuth()
@@ -14,11 +15,11 @@ export function PlantillaAdmin({ children }) {
   }
 
   const enlaces = [
-    { ruta: '/admin', texto: 'Dashboard'},
-    { ruta: '/admin/solicitudes', texto: 'Solicitudes'},
-    { ruta: '/admin/catalogo', texto: 'Catálogo (CRUD)'},
-    { ruta: '/admin/items-criticos', texto: 'Ítems Críticos'},
-    { ruta: '/admin/categorias', texto: 'Categorías'},
+    { ruta: '/admin', texto: 'Dashboard' },
+    { ruta: '/admin/solicitudes', texto: 'Solicitudes' },
+    { ruta: '/admin/catalogo', texto: 'Catálogo (CRUD)' },
+    { ruta: '/admin/items-criticos', texto: 'Ítems Críticos' },
+    { ruta: '/admin/categorias', texto: 'Categorías' },
     { ruta: '/admin/usuarios', texto: 'Usuarios' },
     { ruta: '/admin/reportes', texto: 'Reportes y Perfil' },
   ]
@@ -27,12 +28,12 @@ export function PlantillaAdmin({ children }) {
     <div className="min-vh-100 d-flex flex-column bg-light">
       <header className="navbar navbar-dark bg-dark sticky-top px-3 py-2 border-bottom border-3 border-warning">
         <Link to="/admin" className="navbar-brand fw-bold text-warning m-0">
-          <img src="/src/assets/img/logo-2.png" alt="Logo" className="me-2" height="100" />
+          <img src={logoAdmin} alt="Logo" className="me-2" height="45" />
           El Tarugo <span className="badge bg-secondary fs-6 ms-2">Admin</span>
         </Link>
         <div className="d-flex align-items-center gap-3">
           <span className="text-white small d-none d-sm-inline">
-            Hola, <strong>{usuario?.nombre || 'Administrador'}</strong>
+            Hola, <strong>{usuario?.nombre_user || usuario?.nombre || 'Administrador'}</strong>
           </span>
           <button onClick={manejarCerrarSesion} className="btn btn-sm btn-outline-danger">
             Salir

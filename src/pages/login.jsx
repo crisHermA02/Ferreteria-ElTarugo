@@ -6,6 +6,7 @@ import { FormularioLogin } from '../components/organism/formularioLogin'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useAuth } from '../context/AuthContext'
 import { autenticarUsuario } from '../services/AuthService'
+import { loginRequestDto } from '../dto/auth.dto'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -13,18 +14,23 @@ export default function Login() {
   useTituloPagina('Ingresar')
 
   const [error, setError] = useState('')
-  async function manejarIngreso({ email, clave }) {
+
+  async function manejarIngreso(datosFormulario) {
     setError('')
 
-    if (!email || !clave) {
+    if (!datosFormulario.email || !datosFormulario.clave) {
       setError('Por favor, ingresa tu correo y contraseña.')
       return
     }
-    const resultado = await autenticarUsuario(email, clave)
+
+    const dto = loginRequestDto(datosFormulario)
+    const resultado = await autenticarUsuario(dto)
+
     if (!resultado.ok) {
       setError(resultado.mensaje || 'Correo electrónico o contraseña incorrectos.')
       return
     }
+
     login(resultado.usuario)
     if (resultado.usuario.rol === 1) {
       navigate('/admin')
