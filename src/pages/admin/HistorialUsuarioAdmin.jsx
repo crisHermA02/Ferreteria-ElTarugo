@@ -1,9 +1,10 @@
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Card, Button } from 'react-bootstrap'
+import { Button, Badge } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
 import { TablaSolicitudes } from '../../components/molecules/tabla-solicitudes'
+import { PedidoService } from '../../services/pedidoService'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
-import { Badge } from 'react-bootstrap'
 
 export function HistorialUsuarioAdmin() {
   const { email } = useParams()
@@ -11,8 +12,26 @@ export function HistorialUsuarioAdmin() {
   useTituloPagina(`Historial - ${emailDecodificado}`)
   const navigate = useNavigate()
 
-  const todosLosPedidos = JSON.parse(localStorage.getItem('tienda_pedidos') || '[]')
-  const pedidosUsuario = todosLosPedidos.filter((p) => p.cliente?.email === emailDecodificado)
+  const [pedidosUsuario, setPedidosUsuario] = useState([])
+  const [cargando, setCargando] = useState(true)
+
+  useEffect(() => {
+    async function cargarHistorial() {
+      try {
+        setCargando(true)
+        const todos = await PedidoService.listarTodos()
+        const filtrados = todos.filter(
+          (p) => (p.email || p.cliente?.email) === emailDecodificado
+        )
+        setPedidosUsuario(filtrados)
+      } catch (error) {
+        console.error('Error al cargar historial del usuario:', error)
+      } finally {
+        setCargando(false)
+      }
+    }
+    cargarHistorial()
+  }, [emailDecodificado])
 
   function obtenerBadgeEstado(estado) {
     switch (estado) {
@@ -41,11 +60,15 @@ export function HistorialUsuarioAdmin() {
         </div>
       </div>
 
-      <TablaSolicitudes
-        pedidos={pedidosUsuario}
-        onVerComprobante={() => navigate('/admin/solicitudes')}
-        obtenerBadgeEstado={obtenerBadgeEstado}
-      />
+      {cargando ? (
+        <p className="text-muted">Cargando historial desde el servidor...</p>
+      ) : (
+        <TablaSolicitudes
+          pedidos={pedidosUsuario}
+          onVerComprobante={() => navigate('/admin/solicitudes')}
+          obtenerBadgeEstado={obtenerBadgeEstado}
+        />
+      )}
     </PlantillaAdmin>
   )
 }
