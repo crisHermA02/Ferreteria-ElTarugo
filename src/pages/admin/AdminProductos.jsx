@@ -14,7 +14,7 @@ export default function AdminProductos() {
   
   useTituloPagina('Administrar productos')
 
-  function agregar(evento) {
+  async function agregar(evento) {
     evento.preventDefault()
     const nuevos = {
       nombre: validarObligatorio(nombre, 'El nombre es obligatorio.'),
@@ -23,21 +23,26 @@ export default function AdminProductos() {
     setErrores(nuevos)
     
     if (nuevos.nombre === '' && nuevos.precio === '') {
-      productosCtx.crear({ nombre, precio: Number(precio), categoria: 'Accesorios', stock: 10 })
+      await productosCtx.crear({ nombre, precio: Number(precio), categoria: 'Accesorios', stock: 10 })
+      if (productosCtx.recargar) await productosCtx.recargar()
       setNombre('')
       setPrecio('')
     }
   }
 
-  function cambiarStock(producto, cambio) {
+  async function cambiarStock(producto, cambio) {
     const nuevoStock = Math.max(0, (producto.stock || 0) + cambio)
     
     if (productosCtx.actualizarStock) {
-      productosCtx.actualizarStock(producto.id, nuevoStock)
+      await productosCtx.actualizarStock(producto.id, nuevoStock)
     } else if (productosCtx.actualizar) {
-      productosCtx.actualizar(producto.id, { ...producto, stock: nuevoStock })
+      await productosCtx.actualizar(producto.id, { ...producto, stock: nuevoStock })
     } else if (productosCtx.editar) {
-      productosCtx.editar(producto.id, { ...producto, stock: nuevoStock })
+      await productosCtx.editar(producto.id, { ...producto, stock: nuevoStock })
+    }
+
+    if (productosCtx.recargar) {
+      await productosCtx.recargar()
     }
   }
 

@@ -17,7 +17,7 @@ export function PlantillaAdmin({ children }) {
   const enlaces = [
     { ruta: '/admin', texto: 'Dashboard' },
     { ruta: '/admin/solicitudes', texto: 'Solicitudes' },
-    { ruta: '/admin/catalogo', texto: 'Catálogo (CRUD)' },
+    { ruta: '/admin/catalogo', texto: 'Catálogo' },
     { ruta: '/admin/items-criticos', texto: 'Ítems Críticos' },
     { ruta: '/admin/categorias', texto: 'Categorías' },
     { ruta: '/admin/usuarios', texto: 'Usuarios' },
@@ -56,11 +56,10 @@ export function PlantillaAdmin({ children }) {
                       key={item.ruta}
                       as={Link}
                       to={item.ruta}
-                      className={`rounded-3 px-3 py-2 d-flex align-items-center gap-2 fw-medium ${
+                      className={`rounded-3 px-3 py-2 d-flex align-items-center fw-medium ${
                         activo ? 'bg-warning text-dark fw-bold' : 'text-dark hover-bg-light'
                       }`}
                     >
-                      <span>{item.icono}</span>
                       <span>{item.texto}</span>
                     </Nav.Link>
                   )

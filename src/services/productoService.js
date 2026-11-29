@@ -8,10 +8,28 @@ const mapaFotosLocales = new Map(
   ])
 )
 
+const mapaCategoriasLocales = new Map(
+  productosLocales.map((p) => [
+    String(p.id),
+    p.categoria ?? 'General'
+  ])
+)
+
 function completarFoto(p) {
   const imagenBd = p.imagen ?? p.imagenDelProducto ?? null
   const fotoRespaldo = mapaFotosLocales.get(String(p.id)) || null
   const imagenFinal = imagenBd || fotoRespaldo
+
+  const catCruda = p.categoria
+  const esCategoriaInvalida =
+    catCruda === null ||
+    catCruda === undefined ||
+    catCruda === '' ||
+    !Number.isNaN(Number(catCruda))
+
+  const categoriaFinal = esCategoriaInvalida
+    ? (mapaCategoriasLocales.get(String(p.id)) ?? 'General')
+    : String(catCruda)
 
   return {
     ...p,
@@ -21,7 +39,7 @@ function completarFoto(p) {
     precioAnterior: p.precioAnterior ?? null,
     stock: Number(p.stock ?? 0),
     stockMinimo: Number(p.stockminimo ?? p.stockMinimo ?? 5),
-    categoria: p.categoria ?? 'General',
+    categoria: categoriaFinal,
     imagen: imagenFinal
   }
 }
