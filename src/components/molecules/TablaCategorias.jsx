@@ -1,6 +1,6 @@
 import { Table, Card, Button, Badge } from 'react-bootstrap'
 
-export function TablaCategorias({ categorias, conteoProductos, onEditar, onEliminar }) {
+export function TablaCategorias({ categorias, onEditar, onEliminar, deshabilitado = false }) {
   if (categorias.length === 0) {
     return (
       <Card className="border-0 shadow-sm rounded-4">
@@ -25,27 +25,19 @@ export function TablaCategorias({ categorias, conteoProductos, onEditar, onElimi
             </thead>
             <tbody>
               {categorias.map((cat) => (
-                <tr key={cat}>
-                  <td className="fw-bold">{cat}</td>
+                <tr key={cat.id_categoria}>
+                  <td className="fw-bold">{cat.nombre_categoria}</td>
                   <td className="text-center">
                     <Badge bg="secondary" className="px-3 py-2 rounded-pill">
-                      {conteoProductos[cat] || 0} productos
+                      {cat.cantidad_productos || 0} productos
                     </Badge>
                   </td>
                   <td className="text-end">
                     <div className="d-inline-flex gap-2">
-                      <Button
-                        variant="outline-primary"
-                        size="sm"
-                        onClick={() => onEditar(cat)}
-                      >
+                      <Button variant="outline-primary" size="sm" disabled={deshabilitado} onClick={() => onEditar(cat)}>
                         Editar
                       </Button>
-                      <Button
-                        variant="outline-danger"
-                        size="sm"
-                        onClick={() => onEliminar(cat)}
-                      >
+                      <Button variant="outline-danger" size="sm" disabled={deshabilitado} onClick={() => onEliminar(cat)}>
                         Eliminar
                       </Button>
                     </div>
