@@ -1,4 +1,4 @@
-import { NavDropdown } from 'react-bootstrap'
+import { Badge, NavDropdown } from 'react-bootstrap'
 
 export function NavMenuUsuario({ usuario, ir, logout }) {
   function manejarCerrarSesion(e) {
@@ -8,7 +8,12 @@ export function NavMenuUsuario({ usuario, ir, logout }) {
   }
 
   if (usuario) {
-    const esAdmin = Number(usuario?.rol) === 1 || Number(usuario?.id_rol) === 1 || usuario?.rol === 'Administrador'
+    const idRol = Number(usuario?.id_rol ?? usuario?.idRol)
+    const rolTexto = String(usuario?.rol || '').toLowerCase()
+
+    const esAdmin = idRol === 1 || rolTexto === 'admin' || rolTexto === 'administrador'
+    const esContratista = idRol === 3 || rolTexto === 'contratista'
+    const nombreRol = esAdmin ? 'Administrador' : esContratista ? 'Contratista' : 'Cliente'
 
     return (
       <NavDropdown
@@ -19,12 +24,30 @@ export function NavMenuUsuario({ usuario, ir, logout }) {
               <circle cx="12" cy="7" r="4" />
             </svg>
             <span>{usuario.nombre || usuario.nombre_user || 'Mi Cuenta'}</span>
+            {esContratista && (
+              <Badge bg="info" text="dark" className="fw-semibold">
+                Contratista
+              </Badge>
+            )}
+            {esAdmin && (
+              <Badge bg="danger" className="fw-semibold">
+                Admin
+              </Badge>
+            )}
           </span>
         }
         id="menu-usuario"
         align="end"
         className="ms-lg-2"
       >
+        <NavDropdown.Header>
+          <div className="fw-bold text-dark">Rol: {nombreRol}</div>
+          {esContratista && (
+            <small className="text-success fw-semibold">10% dcto. · Factura habilitada</small>
+          )}
+        </NavDropdown.Header>
+        <NavDropdown.Divider />
+
         {esAdmin && (
           <>
             <NavDropdown.Item

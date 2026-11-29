@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1',
   timeout: 10000
 });
 
@@ -42,3 +42,4 @@ export function obtenerMensajeError(error) {
   }
   return 'No fue posible contactar la API. Revisa la conexión, su dirección y CORS.';
 }
+

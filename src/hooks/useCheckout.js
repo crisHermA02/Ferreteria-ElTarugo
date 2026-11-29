@@ -10,11 +10,14 @@ export function useCheckout() {
     const carrito = useCarrito()
     const productosCtx = useProductos()
     const navigate = useNavigate()
-    const { usuario } = useAuth()
+    const { usuario, esContratista, esAdmin} = useAuth()
+
+    const puedePedirFactura = esContratista || esAdmin
 
     const [nombre, setNombre] = useState(usuario?.nombre || usuario?.nombre_user || '')
     const [email, setEmail] = useState(usuario?.email || '')
     const [direccion, setDireccion] = useState(usuario?.direccion || '')
+    const [tipoDocumento, setTipoDocumento] = useState(esContratista ? 'Factura' : 'Boleta')
     const [errores, setErrores] = useState({})
     const [enviando, setEnviando] = useState(false)
 
@@ -25,6 +28,18 @@ export function useCheckout() {
             setDireccion(usuario.direccion || '')
         }
     }, [usuario])
+
+    useEffect(() => {
+        if (esContratista) {
+            setTipoDocumento('Factura')
+        } else if (!esAdmin) {
+            setTipoDocumento('Boleta')
+        }
+    }, [esContratista, esAdmin])
+
+    const subtotal = carrito.totalPrecio
+    const descuentoContratista = esContratista ? Math.round(subtotal * 0.1) : 0
+    const totalFinal = subtotal - descuentoContratista
 
     async function manejarEnvio(e) {
         e.preventDefault()
@@ -47,18 +62,24 @@ export function useCheckout() {
 
         try {
             setEnviando(true)
-            const totalCompra = carrito.totalPrecio
+            const documentoEnviar = esContratista
+                ? 'Factura'
+                : puedePedirFactura
+                    ? tipoDocumento
+                    : 'Boleta'
 
             const respuesta = await PedidoService.crear({
                 items: carrito.items,
-                direccion
+                direccion,
+                tipo_documento: documentoEnviar
             })
 
             await productosCtx.recargar()
 
             const numeroOrden = respuesta.pedido?.numero_orden || respuesta.pedido?.id_pedido
+            const totalConfirmado = respuesta.pedido?.total ?? respuesta.pedido?.total_pedido ?? totalFinal
             carrito.clear()
-            navigate(`/resultado?estado=exito&orden=${numeroOrden}&total=${totalCompra}`)
+            navigate(`/resultado?estado=exito&orden=${numeroOrden}&total=${totalConfirmado}`)
         } catch (error) {
             console.error('Error al procesar checkout:', error)
             navigate('/resultado?estado=error')
@@ -76,6 +97,13 @@ export function useCheckout() {
         setEmail,
         direccion,
         setDireccion,
+        tipoDocumento,
+        setTipoDocumento,
+        esContratista,
+        puedePedirFactura,
+        subtotal,
+        descuentoContratista,
+        totalFinal,
         errores,
         enviando,
         manejarEnvio

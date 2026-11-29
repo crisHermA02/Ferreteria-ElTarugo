@@ -1,4 +1,5 @@
 export function mapearPedidoDesdeApi(p) {
+
   const direccionArmada = [p.dir_alias, p.dir_numero, p.dir_comuna]
     .filter(Boolean)
     .join(', ')
@@ -38,10 +39,14 @@ export function mapearPedidoDesdeApi(p) {
   }
 }
 
-export function mapearPedidoParaCrear({ items, direccion, tipoDocumento = 'Boleta', metodoPago = 'Transferencia' }) {
+export function mapearPedidoParaCrear({ items,
+  direccion,
+  tipoDocumento,
+  tipo_documento,
+  metodoPago = 'Transferencia' }) {
   return {
     direccion: direccion.trim(),
-    tipo_documento: tipoDocumento,
+    tipo_documento: tipo_documento || tipoDocumento || 'Boleta',
     metodo_pago: metodoPago,
     items: items.map((item) => ({
       id_producto: item.producto.id,

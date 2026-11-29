@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
     const [usuario, setUsuario] = useState(null)
     const [cargando, setCargando] = useState(true)
 
+
     useEffect(() => {
         let activo = true
 
@@ -43,7 +44,11 @@ export function AuthProvider({ children }) {
 
         revalidarSesion()
 
-        const alExpirar = () => setUsuario(null)
+        const alExpirar = () => {
+            localStorage.removeItem('usuario_sesion')
+            setUsuario(null)
+        }
+        
         window.addEventListener('sesion-expirada', alExpirar)
 
         return () => {
@@ -62,11 +67,29 @@ export function AuthProvider({ children }) {
         cerrarSesion()
     }
 
+    const idRol = Number(usuario?.id_rol ?? usuario?.idRol)
+    const rolTexto = String(usuario?.rol || '').toLowerCase()
+
+    const esAdmin = Boolean(usuario) && (idRol === 1 || rolTexto === 'admin' || rolTexto === 'administrador')
+    const esContratista = Boolean(usuario) && (idRol === 3 || rolTexto === 'contratista')
+    const esCliente = Boolean(usuario) && (idRol === 2 || rolTexto === 'cliente' || (!esAdmin && !esContratista))
+    const nombreRol = !usuario
+        ? null
+        : esAdmin
+            ? 'Administrador'
+            : esContratista
+                ? 'Contratista'
+                : 'Cliente'
+
     const valor = {
         usuario,
         login,
         logout,
-        cargando
+        cargando,
+        esAdmin,
+        esContratista,
+        esCliente,
+        nombreRol
     }
 
     return (
