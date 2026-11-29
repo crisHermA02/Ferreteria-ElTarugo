@@ -1,43 +1,52 @@
-import productosIniciales from '../data/productos.json'
+import { api } from './api'
+import productosLocales from '../data/productos.json'
 
-const CLAVE = 'productos'
+const mapaFotosLocales = new Map(
+  productosLocales.map((p) => [
+    String(p.id),
+    p.imagen ?? p.imagenDelProducto ?? null
+  ])
+)
 
-function leer() {
-    const guardado = localStorage.getItem(CLAVE)
+function completarFoto(p) {
+  const imagenBd = p.imagen ?? p.imagenDelProducto ?? null
+  const fotoRespaldo = mapaFotosLocales.get(String(p.id)) || null
+  const imagenFinal = imagenBd || fotoRespaldo
 
-    if (guardado === null) {
-        localStorage.setItem(CLAVE, JSON.stringify(productosIniciales))
-        return [...productosIniciales]
-    }
-    return JSON.parse(guardado)
+  return {
+    ...p,
+    id: Number(p.id),
+    nombre: p.nombre ?? p.nombreDelProducto ?? '',
+    precio: Number(p.precioventa ?? p.precio ?? p.pVentaClp ?? 0),
+    precioAnterior: p.precioAnterior ?? null,
+    stock: Number(p.stock ?? 0),
+    stockMinimo: Number(p.stockminimo ?? p.stockMinimo ?? 5),
+    categoria: p.categoria ?? 'General',
+    imagen: imagenFinal
+  }
 }
 
-function guardar(lista) {
-    localStorage.setItem(CLAVE, JSON.stringify(lista))
+export async function listarProductos() {
+  const { data } = await api.get('/productos')
+  return Array.isArray(data) ? data.map(completarFoto) : []
 }
 
-export function listarProductos() {
-    return leer()
+export async function obtenerProducto(id) {
+  const { data } = await api.get(`/productos/${id}`)
+  return completarFoto(data)
 }
 
-export function obtenerProducto(id) {
-    return leer().find((p) => p.id === id) ?? null
+export async function crearProducto(datos) {
+  const { data } = await api.post('/productos', datos)
+  return completarFoto(data.producto ?? data)
 }
 
-export function crearProducto(datos) {
-    const lista = leer()
-    const nuevoId = Math.max(0, ...lista.map((p) => p.id)) + 1
-    const nuevo = { ...datos, id: nuevoId }
-    guardar([...lista, nuevo])
-    return nuevo
+export async function actualizarProducto(id, cambios) {
+  const { data } = await api.put(`/productos/${id}`, cambios)
+  return completarFoto(data.producto ?? data)
 }
 
-export function actualizarProducto(id, cambios) {
-    const lista = leer().map((p) => (p.id === id ? { ...p, ...cambios } : p))
-    guardar(lista)
-    return lista.find((p) => p.id === id) ?? null
-}
-
-export function eliminarProducto(id) {
-    guardar(leer().filter((p) => p.id !== id))
+export async function eliminarProducto(id) {
+  await api.delete(`/productos/${id}`)
+  return true
 }
