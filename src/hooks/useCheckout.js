@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCarrito } from '../context/CarritoContext'
+import { useProductos } from '../context/ProductosContext'
 import { useAuth } from '../context/AuthContext'
 import { PedidoService } from '../services/pedidoService'
 import { validarObligatorio, validarEmail } from '../utils/validaciones'
 
 export function useCheckout() {
     const carrito = useCarrito()
+    const productosCtx = useProductos()
     const navigate = useNavigate()
     const { usuario } = useAuth()
 
@@ -51,6 +53,8 @@ export function useCheckout() {
                 items: carrito.items,
                 direccion
             })
+
+            await productosCtx.recargar()
 
             const numeroOrden = respuesta.pedido?.numero_orden || respuesta.pedido?.id_pedido
             carrito.clear()

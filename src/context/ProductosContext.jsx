@@ -1,40 +1,47 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import * as productoService from '../services/productoService'
 
 const ProductosContext = createContext(null)
 
-function normalizarProductos(lista) {
-  return lista.map((p) => ({
-    ...p,
-    nombre: p.nombre ?? p.nombreDelProducto ?? '',
-    precio: p.precio ?? p.pVentaClp ?? 0,
-    precioAnterior: p.precioAnterior ?? null,
-    imagen: p.imagen ?? p.imagenDelProducto ?? null
-  }))
-}
-
 export function ProductosProvider(props) {
-  const [productos, setProductos] = useState(() =>
-    normalizarProductos(productoService.listarProductos())
-  )
+  const [productos, setProductos] = useState([])
+  const [cargando, setCargando] = useState(true)
 
-  function crear(datos) {
-    productoService.crearProducto(datos)
-    setProductos(normalizarProductos(productoService.listarProductos()))
+  const recargar = useCallback(async () => {
+    setCargando(true)
+    try {
+      const lista = await productoService.listarProductos()
+      setProductos(lista)
+    } catch (error) {
+      console.error('Error al cargar productos desde API:', error)
+    } finally {
+      setCargando(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    recargar()
+  }, [recargar])
+
+  async function crear(datos) {
+    const nuevo = await productoService.crearProducto(datos)
+    setProductos((prev) => [...prev, nuevo])
+    return nuevo
   }
 
-  function actualizar(id, cambios) {
-    productoService.actualizarProducto(id, cambios)
-    setProductos(normalizarProductos(productoService.listarProductos()))
+  async function actualizar(id, cambios) {
+    const actualizado = await productoService.actualizarProducto(id, cambios)
+    setProductos((prev) => prev.map((p) => (p.id === id ? actualizado : p)))
+    return actualizado
   }
 
-  function eliminar(id) {
-    productoService.eliminarProducto(id)
-    setProductos(normalizarProductos(productoService.listarProductos()))
+  async function eliminar(id) {
+    await productoService.eliminarProducto(id)
+    setProductos((prev) => prev.filter((p) => p.id !== id))
   }
 
   return (
-    <ProductosContext.Provider value={{ productos, crear, actualizar, eliminar }}>
+    <ProductosContext.Provider value={{ productos, cargando, recargar, crear, actualizar, eliminar }}>
       {props.children}
     </ProductosContext.Provider>
   )

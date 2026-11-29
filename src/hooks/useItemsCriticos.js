@@ -1,17 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useProductos } from '../context/ProductosContext'
 
 export function useItemsCriticos(umbralInicial = 5) {
-  const [productos, setProductos] = useState([])
+  const { productos, actualizar, recargar } = useProductos()
   const [umbral, setUmbral] = useState(umbralInicial)
   const [busqueda, setBusqueda] = useState('')
 
-  useEffect(() => {
-    const productosGuardados = JSON.parse(localStorage.getItem('productos') || '[]')
-    setProductos(productosGuardados)
-  }, [])
-
   const itemsCriticos = productos.filter((p) => {
-    const stockActual = p.stock ?? 0
+    const stockActual = Number(p.stock ?? 0)
     const esCritico = stockActual <= umbral
     const coincideBusqueda =
       p.nombreDelProducto?.toLowerCase().includes(busqueda.toLowerCase()) ||
@@ -21,13 +17,20 @@ export function useItemsCriticos(umbralInicial = 5) {
     return esCritico && coincideBusqueda
   })
 
-  function actualizarStock(id, nuevoStock) {
+  async function actualizarStock(id, nuevoStock) {
     const stockNumerico = Math.max(0, parseInt(nuevoStock, 10) || 0)
-    const actualizados = productos.map((p) =>
-      p.id === id ? { ...p, stock: stockNumerico } : p
-    )
-    setProductos(actualizados)
-    localStorage.setItem('productos', JSON.stringify(actualizados))
+    const productoActual = productos.find((p) => p.id === id)
+    if (!productoActual) return
+
+    try {
+      await actualizar(id, {
+        ...productoActual,
+        stock: stockNumerico
+      })
+      await recargar()
+    } catch (error) {
+      console.error('Error al actualizar stock en la base de datos:', error)
+    }
   }
 
   return {
