@@ -33,3 +33,17 @@ export async function obtenerSesion() {
   const { data } = await api.get('/auth/me')
   return data.usuario
 }
+
+export async function actualizarPerfil(idUsuario, datosPerfil) {
+  try {
+    const { data } = await api.put(`/usuarios/${idUsuario}`, datosPerfil)
+    return {
+      ok: true,
+      usuario: data?.usuario || data,
+      mensaje: data?.mensaje || 'Perfil actualizado correctamente',
+    }
+  } catch (error) {
+    console.error('Error al actualizar perfil:', error)
+    return { ok: false, mensaje: obtenerMensajeError(error) }
+  }
+}

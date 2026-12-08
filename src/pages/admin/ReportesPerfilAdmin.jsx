@@ -10,23 +10,9 @@ import { PedidoService } from '../../services/pedidoService'
 import { api, obtenerMensajeError } from '../../services/api'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
 
-export function ReportesPerfilAdmin() {
-  useTituloPagina('Reportes y Perfil de Administración')
-  const { usuario } = useAuth()
-  const { productos } = useProductos()
-
-  const [nombreAdmin, setNombreAdmin] = useState(usuario?.nombre || usuario?.nombre_user || 'Administrador')
-  const [emailAdmin, setEmailAdmin] = useState(usuario?.email || 'admin@eltarugo.cl')
-  const [telefonoAdmin, setTelefonoAdmin] = useState(usuario?.telefono_user || usuario?.telefono || '')
-  const [contrasenaAdmin, setContrasenaAdmin] = useState('')
-  const [mensajeGuardado, setMensajeGuardado] = useState(false)
-  const [errorGuardado, setErrorGuardado] = useState('')
-  const [guardando, setGuardando] = useState(false)
-  const [pedidos, setPedidos] = useState([])
-
-  useEffect(() => {
+useEffect(() => {
     if (usuario) {
-      setNombreAdmin(usuario.nombre || usuario.nombre_user || 'Administrador')
+      setNombreAdmin(usuario.nombre || usuario.nombre_user || '')
       setEmailAdmin(usuario.email || '')
       setTelefonoAdmin(usuario.telefono_user || usuario.telefono || '')
     }
@@ -50,7 +36,7 @@ export function ReportesPerfilAdmin() {
     setMensajeGuardado(false)
     setGuardando(true)
     try {
-      const idAdmin = usuario?.id || usuario?.id_user
+      const idUsuario = usuario?.id || usuario?.id_user
       const payload = {
         nombre_user: nombreAdmin.trim(),
         email: emailAdmin.trim().toLowerCase(),
@@ -58,18 +44,18 @@ export function ReportesPerfilAdmin() {
         ...(contrasenaAdmin.trim() ? { contrasena: contrasenaAdmin.trim() } : {})
       }
 
-      if (idAdmin) {
-        await api.put(`/usuarios/${idAdmin}`, payload)
+      if (idUsuario) {
+        await api.put(`/usuarios/${idUsuario}`, payload)
       }
 
-      const usuarioActualizado = {
-        ...usuario,
+      actualizarUsuario({
         nombre: payload.nombre_user,
         nombre_user: payload.nombre_user,
         email: payload.email,
-        telefono_user: payload.telefono_user
-      }
-      localStorage.setItem('usuario_sesion', JSON.stringify(usuarioActualizado))
+        telefono_user: payload.telefono_user,
+        telefono: payload.telefono_user
+      })
+
       setContrasenaAdmin('')
       setMensajeGuardado(true)
       setTimeout(() => setMensajeGuardado(false), 3000)
@@ -83,8 +69,10 @@ export function ReportesPerfilAdmin() {
   return (
     <PlantillaAdmin>
       <div className="mb-4">
-        <h2 className="h3 fw-bold text-dark mb-1">Reportes y Perfil de Administración</h2>
-        <p className="text-muted m-0">Métricas operacionales e información de la cuenta administradora.</p>
+        <h2 className="h3 fw-bold text-dark mb-1">{tituloPagina}</h2>
+        <p className="text-muted m-0">
+          Métricas operacionales e información de tu cuenta ({nombreRol || 'Usuario'}).
+        </p>
       </div>
 
       <ReportesTarjetasMetricas
@@ -96,6 +84,7 @@ export function ReportesPerfilAdmin() {
       <Row className="g-4">
         <Col lg={6}>
           <FormularioPerfilAdmin
+            titulo={esAdmin ? 'Perfil del Administrador' : `Perfil de ${nombreRol || 'Usuario'}`}
             nombreAdmin={nombreAdmin}
             setNombreAdmin={setNombreAdmin}
             emailAdmin={emailAdmin}
@@ -117,6 +106,5 @@ export function ReportesPerfilAdmin() {
       </Row>
     </PlantillaAdmin>
   )
-}
 
 export default ReportesPerfilAdmin
