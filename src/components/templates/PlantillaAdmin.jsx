@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import logoAdmin from '../../assets/img/logo-2.png'
 
 export function PlantillaAdmin({ children }) {
-  const { usuario, logout } = useAuth()
+  const { usuario, logout, esAdmin, esVendedor } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -20,20 +20,25 @@ export function PlantillaAdmin({ children }) {
     { ruta: '/admin/catalogo', texto: 'Catálogo' },
     { ruta: '/admin/items-criticos', texto: 'Ítems Críticos' },
     { ruta: '/admin/categorias', texto: 'Categorías' },
-    { ruta: '/admin/usuarios', texto: 'Usuarios' },
+    { ruta: '/admin/usuarios', texto: 'Usuarios', soloAdmin: true },
     { ruta: '/admin/reportes', texto: 'Reportes y Perfil' },
-  ]
+  ].filter((item) => !item.soloAdmin || esAdmin)
+
+  const etiquetaRol = esAdmin ? 'Admin' : esVendedor ? 'Vendedor' : 'Gestión'
 
   return (
     <div className="min-vh-100 d-flex flex-column bg-light">
       <header className="navbar navbar-dark bg-dark sticky-top px-3 py-2 border-bottom border-3 border-warning">
         <Link to="/admin" className="navbar-brand fw-bold text-warning m-0">
           <img src={logoAdmin} alt="Logo" className="me-2" height="45" />
-          El Tarugo <span className="badge bg-secondary fs-6 ms-2">Admin</span>
+          El Tarugo{' '}
+          <span className={`badge fs-6 ms-2 ${esAdmin ? 'bg-danger' : 'bg-primary'}`}>
+            {etiquetaRol}
+          </span>
         </Link>
         <div className="d-flex align-items-center gap-3">
           <span className="text-white small d-none d-sm-inline">
-            Hola, <strong>{usuario?.nombre_user || usuario?.nombre || 'Administrador'}</strong>
+            Hola, <strong>{usuario?.nombre_user || usuario?.nombre || etiquetaRol}</strong>
           </span>
           <button onClick={manejarCerrarSesion} className="btn btn-sm btn-outline-danger">
             Salir

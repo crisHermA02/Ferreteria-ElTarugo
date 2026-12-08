@@ -8,12 +8,28 @@ export function NavMenuUsuario({ usuario, ir, logout }) {
   }
 
   if (usuario) {
-    const idRol = Number(usuario?.id_rol ?? usuario?.idRol)
-    const rolTexto = String(usuario?.rol || '').toLowerCase()
+    const rolObjeto = usuario?.rol && typeof usuario.rol === 'object' ? usuario.rol : null
+    const idRol = Number(usuario?.id_rol ?? usuario?.idRol ?? rolObjeto?.id_rol ?? rolObjeto?.id)
+    const rolTexto = String(
+      usuario?.nombre_rol ??
+      usuario?.rol_nombre ??
+      rolObjeto?.nombre_rol ??
+      rolObjeto?.nombre ??
+      (typeof usuario?.rol === 'string' ? usuario.rol : '')
+    ).trim().toLowerCase()
 
     const esAdmin = idRol === 1 || rolTexto === 'admin' || rolTexto === 'administrador'
     const esContratista = idRol === 3 || rolTexto === 'contratista'
-    const nombreRol = esAdmin ? 'Administrador' : esContratista ? 'Contratista' : 'Cliente'
+    const esVendedor = idRol === 4 || rolTexto === 'vendedor'
+    const esStaff = esAdmin || esVendedor
+
+    const nombreRol = esAdmin
+      ? 'Administrador'
+      : esVendedor
+        ? 'Vendedor'
+        : esContratista
+          ? 'Contratista'
+          : 'Cliente'
 
     return (
       <NavDropdown
@@ -27,6 +43,11 @@ export function NavMenuUsuario({ usuario, ir, logout }) {
             {esContratista && (
               <Badge bg="info" text="dark" className="fw-semibold">
                 Contratista
+              </Badge>
+            )}
+            {esVendedor && (
+              <Badge bg="primary" className="fw-semibold">
+                Vendedor
               </Badge>
             )}
             {esAdmin && (
@@ -48,18 +69,22 @@ export function NavMenuUsuario({ usuario, ir, logout }) {
         </NavDropdown.Header>
         <NavDropdown.Divider />
 
-        {esAdmin && (
+        {esStaff && (
           <>
             <NavDropdown.Item
               href="/admin"
               onClick={(e) => ir(e, '/admin')}
               className="fw-bold text-dark"
             >
-              Panel Admin
+              {esAdmin ? 'Panel Admin' : 'Panel Gestión'}
             </NavDropdown.Item>
             <NavDropdown.Divider />
           </>
         )}
+
+        <NavDropdown.Item href="/perfil" onClick={(e) => ir(e, '/perfil')}>
+          Mi Perfil
+        </NavDropdown.Item>
         <NavDropdown.Item href="/mis-pedidos" onClick={(e) => ir(e, '/mis-pedidos')}>
           Mis Pedidos
         </NavDropdown.Item>
