@@ -7,7 +7,6 @@ export function AuthProvider({ children }) {
     const [usuario, setUsuario] = useState(null)
     const [cargando, setCargando] = useState(true)
 
-
     useEffect(() => {
         let activo = true
 
@@ -30,7 +29,6 @@ export function AuthProvider({ children }) {
                     cerrarSesion()
                     setUsuario(null)
                 } else {
-
                     try {
                         setUsuario(JSON.parse(localStorage.getItem('usuario_sesion')))
                     } catch {
@@ -48,7 +46,7 @@ export function AuthProvider({ children }) {
             localStorage.removeItem('usuario_sesion')
             setUsuario(null)
         }
-        
+
         window.addEventListener('sesion-expirada', alExpirar)
 
         return () => {
@@ -62,34 +60,57 @@ export function AuthProvider({ children }) {
         localStorage.setItem('usuario_sesion', JSON.stringify(datosUsuario))
     }
 
+    const actualizarUsuario = (datosNuevos) => {
+        setUsuario((prev) => {
+            const actualizado = { ...(prev || {}), ...datosNuevos }
+            localStorage.setItem('usuario_sesion', JSON.stringify(actualizado))
+            return actualizado
+        })
+    }
+
     const logout = () => {
         setUsuario(null)
         cerrarSesion()
     }
 
-    const idRol = Number(usuario?.id_rol ?? usuario?.idRol)
-    const rolTexto = String(usuario?.rol || '').toLowerCase()
+    const rolObjeto = usuario?.rol && typeof usuario.rol === 'object' ? usuario.rol : null
+    const idRol = Number(usuario?.id_rol ?? usuario?.idRol ?? rolObjeto?.id_rol ?? rolObjeto?.id)
+    const rolTexto = String(
+        usuario?.nombre_rol ??
+        usuario?.rol_nombre ??
+        rolObjeto?.nombre_rol ??
+        rolObjeto?.nombre ??
+        (typeof usuario?.rol === 'string' ? usuario.rol : '')
+    ).trim().toLowerCase()
 
     const esAdmin = Boolean(usuario) && (idRol === 1 || rolTexto === 'admin' || rolTexto === 'administrador')
     const esContratista = Boolean(usuario) && (idRol === 3 || rolTexto === 'contratista')
-    const esCliente = Boolean(usuario) && (idRol === 2 || rolTexto === 'cliente' || (!esAdmin && !esContratista))
+    const esVendedor = Boolean(usuario) && (idRol === 4 || rolTexto === 'vendedor')
+    const esCliente = Boolean(usuario) && !esAdmin && !esContratista && !esVendedor
+    const esStaff = esAdmin || esVendedor
+
     const nombreRol = !usuario
         ? null
         : esAdmin
             ? 'Administrador'
-            : esContratista
-                ? 'Contratista'
-                : 'Cliente'
+            : esVendedor
+                ? 'Vendedor'
+                : esContratista
+                    ? 'Contratista'
+                    : 'Cliente'
 
     const valor = {
         usuario,
         login,
+        actualizarUsuario,
         logout,
         cargando,
         esAdmin,
+        esVendedor,
         esContratista,
         esCliente,
-        nombreRol
+        esStaff,
+        nombreRol,
     }
 
     return (
