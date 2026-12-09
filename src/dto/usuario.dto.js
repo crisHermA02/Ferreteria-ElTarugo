@@ -2,6 +2,7 @@ const ID_POR_ROL = {
   Administrador: 1,
   Cliente: 2,
   Contratista: 3,
+  Vendedor: 4,
 }
 
 export function crearUsuarioRequestDto(formulario) {

@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext'
 import { Link } from 'react-router-dom'
 import { Row, Col, Card } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'

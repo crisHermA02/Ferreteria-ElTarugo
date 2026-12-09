@@ -11,7 +11,7 @@ export function Ofertas() {
 
     const productosEnOferta = productos.filter(p => p.precioAnterior).length > 0 
         ? productos.filter(p => p.precioAnterior)
-        : productos.slice(10, 18).map(p => ({ 
+        : productos.slice(0, 4).map(p => ({ 
             ...p, 
             precioAnterior: Math.round((p.precio ?? p.pVentaClp ?? 0) * 1.2) 
           }))
