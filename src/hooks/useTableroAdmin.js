@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useProductos } from '../context/ProductosContext'
+import { useAuth } from '../context/AuthContext'
 import { PedidoService } from '../services/pedidoService'
 import { api } from '../services/api'
 
 export function useTableroAdmin() {
   const { productos } = useProductos()
+  const { esAdmin } = useAuth()
   const [conteosApi, setConteosApi] = useState({
     totalSolicitudes: 0,
     totalUsuarios: 0,
@@ -16,7 +18,7 @@ export function useTableroAdmin() {
     async function cargarConteos() {
       const [resPedidos, resUsuarios] = await Promise.allSettled([
         PedidoService.listarTodos(),
-        api.get('/usuarios'),
+        esAdmin ? api.get('/usuarios') : Promise.resolve({ data: [] }),
       ])
 
       if (!activo) return
@@ -43,9 +45,9 @@ export function useTableroAdmin() {
     return () => {
       activo = false
     }
-  }, [])
+  }, [esAdmin])
 
-  const itemsCriticos = productos.filter((p) => (p.stock ?? 10) <= 5).length
+  const itemsCriticos = productos.filter((p) => Number(p.stock ?? 0) <= 5).length
 
   const metricas = {
     totalSolicitudes: conteosApi.totalSolicitudes,

@@ -6,6 +6,7 @@ import { useTableroAdmin } from '../../hooks/useTableroAdmin'
 
 export function TableroAdmin() {
   useTituloPagina('Panel de Administración')
+  const { esAdmin } = useAuth()
   const { metricas } = useTableroAdmin()
 
   const tarjetas = [
@@ -30,13 +31,17 @@ export function TableroAdmin() {
       color: 'danger',
       ruta: '/admin/items-criticos',
     },
-    {
-      titulo: 'Usuarios Registrados',
-      valor: metricas?.totalUsuarios ?? 0,
-      subtexto: 'Clientes en plataforma',
-      color: 'warning',
-      ruta: '/admin/usuarios',
-    },
+    ...(esAdmin
+      ? [
+          {
+            titulo: 'Usuarios Registrados',
+            valor: metricas?.totalUsuarios ?? 0,
+            subtexto: 'Clientes en plataforma',
+            color: 'warning',
+            ruta: '/admin/usuarios',
+          },
+        ]
+      : []),
   ]
 
   return (
@@ -48,7 +53,7 @@ export function TableroAdmin() {
 
       <Row className="g-4 mb-4">
         {tarjetas.map((t, idx) => (
-          <Col key={idx} sm={6} xl={3}>
+          <Col key={idx} sm={6} xl={esAdmin ? 3 : 4}>
             <Card className="border-0 shadow-sm rounded-4 h-100">
               <Card.Body className="p-4 d-flex flex-column justify-content-between">
                 <div className="d-flex justify-content-between align-items-start mb-3">
