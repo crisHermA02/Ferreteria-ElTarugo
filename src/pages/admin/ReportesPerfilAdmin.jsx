@@ -10,7 +10,25 @@ import { PedidoService } from '../../services/pedidoService'
 import { api, obtenerMensajeError } from '../../services/api'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
 
-useEffect(() => {
+export function ReportesPerfilAdmin() {
+  const { usuario, actualizarUsuario, esAdmin, rol, nombreRol: nombreRolAuth } = useAuth()
+  const { productos } = useProductos()
+
+  const nombreRol =
+    nombreRolAuth || usuario?.nombre_rol || rol || usuario?.rol || (esAdmin ? 'Administrador' : 'Usuario')
+  const tituloPagina = esAdmin ? 'Reportes y Perfil' : 'Reportes y Mi Perfil'
+  useTituloPagina(tituloPagina)
+
+  const [pedidos, setPedidos] = useState([])
+  const [nombreAdmin, setNombreAdmin] = useState('')
+  const [emailAdmin, setEmailAdmin] = useState('')
+  const [telefonoAdmin, setTelefonoAdmin] = useState('')
+  const [contrasenaAdmin, setContrasenaAdmin] = useState('')
+  const [mensajeGuardado, setMensajeGuardado] = useState(false)
+  const [errorGuardado, setErrorGuardado] = useState('')
+  const [guardando, setGuardando] = useState(false)
+
+  useEffect(() => {
     if (usuario) {
       setNombreAdmin(usuario.nombre || usuario.nombre_user || '')
       setEmailAdmin(usuario.email || '')
@@ -106,5 +124,6 @@ useEffect(() => {
       </Row>
     </PlantillaAdmin>
   )
+}
 
 export default ReportesPerfilAdmin
