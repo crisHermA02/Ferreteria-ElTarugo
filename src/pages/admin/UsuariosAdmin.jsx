@@ -21,7 +21,8 @@ import {
 const NOMBRES_ROLES = {
   1: 'Administrador',
   2: 'Cliente',
-  3: 'Contratista'
+  3: 'Contratista',
+  4: 'Vendedor'
 }
 
 export function UsuariosAdmin() {

@@ -3,7 +3,8 @@ import { Modal, Form, Button } from 'react-bootstrap'
 const ROLES_POR_ID = {
   1: 'Administrador',
   2: 'Cliente',
-  3: 'Contratista'
+  3: 'Contratista',
+  4: 'Vendedor'
 }
 
 export function ModalUsuarioForm({ show, onHide, usuario, onGuardar }) {
@@ -60,6 +61,7 @@ export function ModalUsuarioForm({ show, onHide, usuario, onGuardar }) {
               <option value="Cliente">Cliente</option>
               <option value="Administrador">Administrador</option>
               <option value="Contratista">Contratista</option>
+            <option value="Vendedor">Vendedor</option>
             </Form.Select>
           </Form.Group>
           <Form.Group className="mb-3">
