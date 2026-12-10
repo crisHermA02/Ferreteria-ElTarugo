@@ -5,6 +5,7 @@ import { CampoFormulario } from '../components/molecules/formulario'
 import { Boton } from '../components/atoms/boton'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { validarObligatorio, validarEmail } from '../utils/validaciones'
+import { MapaUbicacion } from '../components/molecules/MapaUbicacion'
 
 export function Contacto() {
   useTituloPagina('Contacto')
@@ -114,17 +115,7 @@ export function Contacto() {
               </p>
             </div>
 
-            <div className="card shadow-sm border-0 overflow-hidden">
-              <iframe
-                title="Ubicación Ferretería El Tarugo"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d110594.21557025807!2d-71.2829281143282!3d-29.90453237190011!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9691ca639dd61c9b%3A0xc3b8a3e742886f4a!2sLa%20Serena%2C%20Coquimbo!5e0!3m2!1ses!2scl!4v1700000000000!5m2!1ses!2scl"
-                width="100%"
-                height="300"
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              ></iframe>
-            </div>
+            <MapaUbicacion />
           </div>
         </div>
       </div>
