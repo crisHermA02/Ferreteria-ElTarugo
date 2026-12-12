@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { TarjetaProducto } from '../components/organism/tarjeta-producto'
 import { useProductos } from '../context/ProductosContext'
 import { useCarrito } from '../context/CarritoContext'
@@ -40,13 +41,11 @@ export default function Catalogo() {
 
   return (
     <PlantillaPublica>
-      <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
-        <h2 className="h3 mb-0 text-dark fw-bold">{titulo}</h2>
-        <span className="text-muted small">
-          {visibles.length} productos {visibles.length > 0 && `(Pág. ${paginaActual} de ${totalPaginas})`}
-        </span>
-      </div>
-      
+      <EncabezadoPagina
+        titulo={titulo}
+        descripcion={`${visibles.length} productos${visibles.length > 0 ? ` · Página ${paginaActual} de ${totalPaginas}` : ''}`}
+      />
+
       <TarjetaProducto productos={productosPaginados} onAdd={carrito.add} />
 
       {totalPaginas > 1 && (

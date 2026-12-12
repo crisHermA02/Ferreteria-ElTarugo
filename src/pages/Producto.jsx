@@ -4,6 +4,7 @@ import { PlantillaPublica } from '../components/templates/PlantillaPublica'
 import { useProductos } from '../context/ProductosContext'
 import { useCarrito } from '../context/CarritoContext'
 import { Boton } from '../components/atoms/boton'
+import { TarjetaMensaje } from '../components/molecules/tarjeta-mensaje'
 import { Badge } from '../components/atoms/badge'
 import { Precio } from '../components/atoms/precio'
 import { useTituloPagina } from '../hooks/useTituloPagina'
@@ -29,11 +30,9 @@ export function Producto() {
   if (!producto) {
     return (
       <PlantillaPublica>
-        <div className="py-5 text-center">
-          <h2 className="h4 text-muted mb-3">Producto no encontrado</h2>
-          <p className="text-secondary mb-4">El producto que buscas no existe o fue retirado del catálogo.</p>
-          <Boton onClick={() => navigate('/catalogo')}>Volver al catálogo</Boton>
-        </div>
+        <TarjetaMensaje titulo="Producto no encontrado" descripcion="El producto que buscas no existe o fue retirado del catálogo.">
+          <Boton variant="warning" onClick={() => navigate('/catalogo')}>Volver al catálogo</Boton>
+        </TarjetaMensaje>
       </PlantillaPublica>
     )
   }
@@ -55,7 +54,7 @@ export function Producto() {
 
   return (
     <PlantillaPublica>
-      <div className="py-4">
+      <div>
         <nav aria-label="breadcrumb" className="mb-4">
           <ol className="breadcrumb">
             <li className="breadcrumb-item">
@@ -72,7 +71,7 @@ export function Producto() {
           </ol>
         </nav>
 
-        <div className="card shadow-sm border-0 p-4">
+        <div className="card p-4">
           <div className="row g-4 align-items-center">
             <div className="col-md-5 text-center">
               <div className="p-3 bg-light rounded-3 d-flex align-items-center justify-content-center">
@@ -103,7 +102,7 @@ export function Producto() {
                 {producto.precioAnterior && <Badge tone="marca">Oferta</Badge>}
               </div>
 
-              <h1 className="h2 fw-bold text-dark mb-2">{producto.nombre}</h1>
+              <h1 className="h2 mb-2">{producto.nombre}</h1>
 
               <p className="text-muted small mb-3">
                 {producto.marca && <span className="me-3"><strong>Marca:</strong> {producto.marca}</span>}
