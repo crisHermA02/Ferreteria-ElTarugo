@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Row, Col } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { ReportesTarjetasMetricas } from '../../components/molecules/ReportesTarjetasMetricas'
 import { FormularioPerfilAdmin } from '../../components/molecules/FormularioPerfilAdmin'
 import { ResumenInventarioAdmin } from '../../components/molecules/ResumenInventarioAdmin'
@@ -86,12 +87,10 @@ export function ReportesPerfilAdmin() {
 
   return (
     <PlantillaAdmin>
-      <div className="mb-4">
-        <h2 className="h3 fw-bold text-dark mb-1">{tituloPagina}</h2>
-        <p className="text-muted m-0">
-          Métricas operacionales e información de tu cuenta ({nombreRol || 'Usuario'}).
-        </p>
-      </div>
+      <EncabezadoPagina
+        titulo={tituloPagina}
+        descripcion={`Métricas operacionales e información de tu cuenta (${nombreRol || 'Usuario'}).`}
+      />
 
       <ReportesTarjetasMetricas
         totalVentas={totalVentas}

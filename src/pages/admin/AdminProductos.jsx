@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { FormularioAgregarProducto } from '../../components/organism/FormularioAgregarProducto'
 import { TablaProductosAdmin } from '../../components/organism/TablaProductosAdmin'
 import { useProductos } from '../../context/ProductosContext'
@@ -48,8 +49,8 @@ export default function AdminProductos() {
 
   return (
     <PlantillaAdmin>
-      <h2 className="h3 mb-3">Administrar productos</h2>
-      
+      <EncabezadoPagina titulo="Administrar productos" descripcion="Agrega productos y ajusta el stock del catálogo." />
+
       <FormularioAgregarProducto
         nombre={nombre}
         precio={precio}

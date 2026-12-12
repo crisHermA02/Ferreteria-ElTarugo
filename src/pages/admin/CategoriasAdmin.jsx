@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Modal, Form, Button, Spinner } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { TablaCategorias } from '../../components/molecules/TablaCategorias'
 import * as categoriaService from '../../services/categoriaService'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
@@ -87,15 +88,11 @@ export function CategoriasAdmin() {
 
   return (
     <PlantillaAdmin>
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <div>
-          <h2 className="h3 fw-bold text-dark mb-1">Gestión de Categorías</h2>
-          <p className="text-muted m-0">Administra las categorías guardadas en la base de datos.</p>
-        </div>
-        <Button variant="warning" className="fw-bold" onClick={abrirModalCrear} disabled={guardando}>
+      <EncabezadoPagina titulo="Gestión de Categorías" descripcion="Administra las categorías guardadas en la base de datos.">
+        <Button variant="warning" onClick={abrirModalCrear} disabled={guardando}>
           + Nueva Categoría
         </Button>
-      </div>
+      </EncabezadoPagina>
 
       {error && <Alert variant="danger" dismissible onClose={() => setError('')}>{error}</Alert>}
 
