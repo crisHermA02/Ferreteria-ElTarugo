@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Row, Col, Card, Badge } from 'react-bootstrap'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { FormularioPerfilAdmin } from '../components/molecules/FormularioPerfilAdmin'
 import { useAuth } from '../context/AuthContext'
 import { actualizarPerfil } from '../services/AuthService'
@@ -80,14 +81,12 @@ export function Perfil() {
 
   return (
     <PlantillaPublica>
-      <div className="container py-4">
-        <h2 className="h3 mb-4 fw-bold border-start border-4 border-warning ps-3">
-          Mi Perfil
-        </h2>
+      <div>
+        <EncabezadoPagina titulo="Mi Perfil" descripcion="Consulta y actualiza los datos de tu cuenta." />
 
         <Row className="g-4">
           <Col lg={4}>
-            <Card className="border-0 shadow-sm rounded-4">
+            <Card>
               <Card.Body className="p-4">
                 <div className="d-flex align-items-center justify-content-between mb-3">
                   <h5 className="fw-bold m-0">Resumen de Cuenta</h5>

@@ -1,4 +1,5 @@
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { Item } from '../components/molecules/item'
 import { useProductos } from '../context/ProductosContext'
 import { useCarrito } from '../context/CarritoContext'
@@ -18,14 +19,11 @@ export function Ofertas() {
 
     return (
         <PlantillaPublica>
-            <div className="py-4">
-                <h2 className="display-6 fw-bold text-danger mb-4 border-start border-4 border-danger ps-3">
-                    Ofertas Destacadas
-                </h2>
-                <p className="text-muted mb-4 lead">
-                    Aprovecha estos descuentos por tiempo limitado.
-                </p>
-
+            <EncabezadoPagina
+                titulo="Ofertas Destacadas"
+                descripcion="Aprovecha estos descuentos por tiempo limitado."
+            />
+            <div>
                 <div className="row g-4">
                     {productosEnOferta.map(producto => (
                         <div key={producto.id} className="col-12 col-sm-6 col-md-4 col-lg-3">

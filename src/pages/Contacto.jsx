@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Form } from 'react-bootstrap'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { CampoFormulario } from '../components/molecules/formulario'
 import { Boton } from '../components/atoms/boton'
 import { useTituloPagina } from '../hooks/useTituloPagina'
@@ -40,15 +41,13 @@ export function Contacto() {
 
   return (
     <PlantillaPublica>
-      <div className="py-4">
-        <h1 className="mb-4 text-warning fw-bold border-start border-4 border-warning ps-3">
-          Contacto
-        </h1>
+      <div>
+        <EncabezadoPagina titulo="Contacto" descripcion="Escríbenos o visítanos en La Serena." />
 
         <div className="row g-4">
           <div className="col-lg-6">
-            <div className="card shadow-sm border-0 p-4 h-100">
-              <h3 className="h4 mb-3">Envíanos un mensaje</h3>
+            <div className="card p-4 h-100">
+              <h2 className="h5 fw-bold mb-3">Envíanos un mensaje</h2>
 
               {enviado && (
                 <div className="alert alert-success" role="alert">
@@ -99,8 +98,8 @@ export function Contacto() {
           </div>
 
           <div className="col-lg-6">
-            <div className="card shadow-sm border-0 p-4 mb-4">
-              <h3 className="h4 mb-3">Información de atención</h3>
+            <div className="card p-4 mb-4">
+              <h2 className="h5 fw-bold mb-3">Información de atención</h2>
               <p className="mb-1">
                 <strong>Dirección:</strong> La Serena, Región de Coquimbo
               </p>

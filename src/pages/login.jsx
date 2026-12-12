@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert } from 'react-bootstrap'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { FormularioLogin } from '../components/organism/formularioLogin'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useAuth } from '../context/AuthContext'
@@ -41,39 +42,33 @@ export default function Login() {
 
   return (
     <PlantillaPublica>
-      <div className="container py-5">
-        <div className="row justify-content-center">
-          <div className="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
-            <h2 className="display-6 text-center fw-bold text-dark mb-4">Ingresar</h2>
+      <div className="caja-acceso">
+        <EncabezadoPagina
+          titulo="Ingresar"
+          descripcion="Ingresa con tu correo y tu clave para hacer pedidos y revisar tu historial de compras."
+        />
+        <div className="card p-4">
+          {error && (
+            <Alert
+              variant="danger"
+              className="d-flex align-items-center justify-content-between rounded-3 py-2 px-3 mb-3 small"
+              dismissible
+              onClose={() => setError('')}
+            >
+              <div>
+                <strong className="me-1">Error:</strong> {error}
+              </div>
+            </Alert>
+          )}
 
-            <div className="card shadow-sm border-0 p-4 rounded-4">
-              <p className="text-muted mb-3 text-center">
-                Ingresa con tu correo y tu clave para hacer pedidos y revisar tu historial de compras.
-              </p>
+          <FormularioLogin onEnviar={manejarIngreso} />
 
-              {error && (
-                <Alert
-                  variant="danger"
-                  className="d-flex align-items-center justify-content-between rounded-3 py-2 px-3 mb-3 small"
-                  dismissible
-                  onClose={() => setError('')}
-                >
-                  <div>
-                    <strong className="me-1">Error:</strong> {error}
-                  </div>
-                </Alert>
-              )}
-
-              <FormularioLogin onEnviar={manejarIngreso} />
-
-              <p className="text-muted small mt-4 mb-0 text-center">
-                ¿No tienes cuenta?{' '}
-                <Link to="/registro" className="text-warning fw-bold text-decoration-none">
-                  Regístrate aquí
-                </Link>
-              </p>
-            </div>
-          </div>
+          <p className="text-muted small mt-4 mb-0 text-center">
+            ¿No tienes cuenta?{' '}
+            <Link to="/registro" className="link-dark fw-bold">
+              Regístrate aquí
+            </Link>
+          </p>
         </div>
       </div>
     </PlantillaPublica>
