@@ -24,12 +24,11 @@ export function Navbar(props) {
               src={logo} 
               alt="Ferretería El Tarugo" 
               height="100" 
-              className="hero"
               onError={(e) => { e.target.style.display = 'none' }}
             />
-            <h1 className="tienda-logo h4 m-0 text-white fw-bold d-none d-sm-block">
+            <span className="tienda-logo h4 m-0 text-white fw-bold d-none d-sm-block">
               Ferretería <span className="text-warning">El Tarugo</span>
-            </h1>
+            </span>
           </BarraBootstrap.Brand>
 
           <NavBuscador texto={texto} setTexto={setTexto} buscar={buscar} />
