@@ -21,7 +21,7 @@ export function TablaItemsCriticos({ items, actualizarStock }) {
 
   if (items.length === 0) {
     return (
-      <Card className="border-0 shadow-sm rounded-4">
+      <Card>
         <Card.Body className="p-5 text-center text-muted">
           <div className="fs-1 mb-2">🎉</div>
           <h5 className="fw-bold text-dark">¡Inventario sin novedades!</h5>
@@ -32,7 +32,7 @@ export function TablaItemsCriticos({ items, actualizarStock }) {
   }
 
   return (
-    <Card className="border-0 shadow-sm rounded-4 overflow-hidden">
+    <Card className="overflow-hidden">
       <Card.Body className="p-0">
         <div className="table-responsive">
           <Table hover className="align-middle mb-0">
@@ -66,7 +66,7 @@ export function TablaItemsCriticos({ items, actualizarStock }) {
                     </td>
                     <td>{formatoPrecio(item.pVentaClp || item.precio || 0)}</td>
                     <td className="fw-bold fs-6">
-                      <span className={esAgotado ? 'text-danger' : 'text-warning'}>
+                      <span className={esAgotado ? 'text-danger' : 'text-warning-emphasis'}>
                         {stockActual} un.
                       </span>
                     </td>
@@ -82,7 +82,7 @@ export function TablaItemsCriticos({ items, actualizarStock }) {
                         <Form.Control
                           type="number"
                           min="0"
-                          className="form-control-sm text-center w-auto"
+                          className="form-control-sm text-center campo-cantidad"
                           value={valorEdicion}
                           onChange={(e) => manejarCambio(item.id, e.target.value)}
                         />

@@ -1,4 +1,5 @@
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { TarjetaBlog } from '../components/molecules/tarjeta-blog'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 
@@ -24,12 +25,11 @@ export function Blog() {
 
     return (
         <PlantillaPublica>
-            <div className="py-4">
-                <h2 className="display-6 fw-bold text-dark mb-4 border-start border-4 border-warning ps-3">
-                    Blog y Consejos
-                </h2>
-                <p className="text-muted mb-4 lead">Descubre guías, tips y recomendaciones de nuestros expertos.</p>
-
+            <EncabezadoPagina
+                titulo="Blog y Consejos"
+                descripcion="Descubre guías, tips y recomendaciones de nuestros expertos."
+            />
+            <div>
                 <div className="row g-4">
                     {entradasBlog.map((entrada) => (
                         <div key={entrada.id} className="col-md-6">

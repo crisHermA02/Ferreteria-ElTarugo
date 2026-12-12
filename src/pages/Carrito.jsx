@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { Carro } from '../components/organism/carro'
 import { Boton } from '../components/atoms/boton'
 import { useCarrito } from '../context/CarritoContext'
@@ -12,10 +13,10 @@ export default function Carrito() {
 
   return (
     <PlantillaPublica>
-      <h2 className="h3 mb-3">Tu carrito</h2>
+      <EncabezadoPagina titulo="Tu carrito" />
       <Carro />
       {carrito.items.length === 0 && (
-        <Boton onClick={() => navigate('/catalogo')}>Ir al catálogo</Boton>
+        <Boton variant="warning" onClick={() => navigate('/catalogo')}>Ir al catálogo</Boton>
       )}
     </PlantillaPublica>
   )

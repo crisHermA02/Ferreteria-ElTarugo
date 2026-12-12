@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Alert } from 'react-bootstrap'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import { FormularioRegistro } from '../components/organism/formularioRegistro'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { useAuth } from '../context/AuthContext'
@@ -45,38 +46,32 @@ export default function Registro() {
 
   return (
     <PlantillaPublica>
-      <div className="container py-5">
-        <div className="row justify-content-center">
-          <div className="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
-            <h2 className="display-6 text-center fw-bold text-dark mb-4">Crear cuenta</h2>
+      <div className="caja-acceso">
+        <EncabezadoPagina
+          titulo="Crear cuenta"
+          descripcion="Regístrate para hacer pedidos y revisar tu historial de compras en Ferretería El Tarugo."
+        />
+        <div className="card p-4">
+          {error && (
+            <Alert variant="danger" dismissible onClose={() => setError('')}>
+              <strong>Error:</strong> {error}
+            </Alert>
+          )}
 
-            <div className="card shadow-sm border-0 p-4 rounded-4">
-              <p className="text-muted mb-4 text-center">
-                Regístrate para hacer pedidos y revisar tu historial de compras en Ferretería El Tarugo.
-              </p>
+          {exito && (
+            <Alert variant="success">
+              Cuenta creada exitosamente. Ingresando a la tienda...
+            </Alert>
+          )}
 
-              {error && (
-                <Alert variant="danger" dismissible onClose={() => setError('')}>
-                  <strong>Error:</strong> {error}
-                </Alert>
-              )}
+          <FormularioRegistro onEnviar={manejarRegistro} />
 
-              {exito && (
-                <Alert variant="success">
-                  Cuenta creada exitosamente. Ingresando a la tienda...
-                </Alert>
-              )}
-
-              <FormularioRegistro onEnviar={manejarRegistro} />
-
-              <p className="text-muted small mt-4 mb-0 text-center">
-                ¿Ya tienes cuenta?{' '}
-                <Link to="/login" className="text-warning fw-bold text-decoration-none">
-                  Ingresa aquí
-                </Link>
-              </p>
-            </div>
-          </div>
+          <p className="text-muted small mt-4 mb-0 text-center">
+            ¿Ya tienes cuenta?{' '}
+            <Link to="/login" className="link-dark fw-bold">
+              Ingresa aquí
+            </Link>
+          </p>
         </div>
       </div>
     </PlantillaPublica>

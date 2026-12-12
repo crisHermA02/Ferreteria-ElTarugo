@@ -1,5 +1,7 @@
 import { Alert, Badge, Form} from 'react-bootstrap'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
+import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
+import { TarjetaMensaje } from '../components/molecules/tarjeta-mensaje'
 import { CampoFormulario } from '../components/molecules/formulario'
 import { Boton } from '../components/atoms/boton'
 import { useTituloPagina } from '../hooks/useTituloPagina'
@@ -33,20 +35,17 @@ export function Checkout() {
     if (carrito.items.length === 0) {
         return (
             <PlantillaPublica>
-                <div className="py-5 text-center">
-                    <h2 className="h4 text-muted mb-3">Tu carrito está vacío</h2>
-                    <Boton onClick={() => navigate('/catalogo')}>Ir al catálogo</Boton>
-                </div>
+                <TarjetaMensaje titulo="Tu carrito está vacío" descripcion="Agrega productos desde el catálogo para confirmar una solicitud.">
+                    <Boton variant="warning" onClick={() => navigate('/catalogo')}>Ir al catálogo</Boton>
+                </TarjetaMensaje>
             </PlantillaPublica>
         )
     }
 
     return (
         <PlantillaPublica>
-            <div className="py-4">
-                <h2 className="h3 mb-4 fw-bold border-start border-4 border-warning ps-3">
-                    Confirmar Datos de Entrega
-                </h2>
+            <div>
+                <EncabezadoPagina titulo="Confirmar Datos de Entrega" />
 
                 {esContratista && (
                     <Alert variant="warning" className="d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -59,7 +58,7 @@ export function Checkout() {
 
                 <div className="row g-4">
                     <div className="col-lg-5 order-lg-2">
-                        <div className="card shadow-sm border-0 bg-light p-4">
+                        <div className="card bg-light p-4">
                             <div className="d-flex justify-content-between align-items-center mb-3">
                                 <h3 className="h5 fw-bold mb-0">Resumen de la orden</h3>
                                 <Badge bg={tipoDocumento === 'Factura' ? 'primary' : 'secondary'}>
@@ -105,7 +104,7 @@ export function Checkout() {
                     </div>
 
                     <div className="col-lg-7 order-lg-1">
-                        <div className="card shadow-sm border-0 p-4">
+                        <div className="card p-4">
                             <h3 className="h5 fw-bold mb-4">Datos del Cliente</h3>
                             <form onSubmit={manejarEnvio} noValidate>
                                 <CampoFormulario

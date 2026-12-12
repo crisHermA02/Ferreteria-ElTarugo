@@ -1,34 +1,55 @@
+import { Container } from "react-bootstrap";
 import { Boton } from "../atoms/boton";
+
+const VENTAJAS = [
+    { titulo: "Stock a la vista", detalle: "Revisa la disponibilidad antes de ir a la tienda" },
+    { titulo: "Cuenta Contratista", detalle: "10% de descuento y emisión de factura" },
+    { titulo: "Horario de atención", detalle: "Lunes a Sábado de 9:00 a 19:00 hrs" },
+];
 
 function TarjetaBienvenida({ onLogin, onRegister, onCatalogo }) {
     return (
-        <div className="card shadow-sm border-0 p-4 mx-auto rounded-3 tarjeta-bienvenida-container">
-            <section className="card-body">
-                <p className="text-muted">Somos una ferretería ubicada en La Serena, Región de Coquimbo. Vendemos materiales de construcción, herramientas, pinturas, gasfitería, electricidad y mucho más.</p>
-                <p className="text-muted mt-2">¡Ya llevamos 22 años trabajando y tenemos más de 800 productos en nuestro catálogo!</p>
+        <>
+            <section className="portada" aria-labelledby="portada-titulo">
+                <Container>
+                    <div className="portada__contenido">
+                        <span className="portada__ubicacion">Ferretería en La Serena, Región de Coquimbo</span>
+                        <h1 id="portada-titulo" className="portada__titulo">
+                            Todo lo que necesitas para tu <span>obra</span>
+                        </h1>
+                        <p className="portada__texto">
+                            Vendemos materiales de construcción, herramientas, pinturas, gasfitería, electricidad y mucho más.
+                        </p>
+                        <p className="portada__dato">
+                            ¡Ya llevamos 22 años trabajando y tenemos más de 800 productos en nuestro catálogo!
+                        </p>
 
-                <section className="d-flex flex-wrap gap-2 my-4">
-                    <Boton variant="dark" onClick={onCatalogo}>Ver catálogo</Boton>
-                    <Boton variant="warning" onClick={onLogin}>Iniciar Sesión</Boton>
-                    <Boton variant="warning" onClick={onRegister}>Crear Cuenta</Boton>
-                </section>
-
-                <section className="mt-4">
-                    <h3 className="fw-bold border-start border-4 border-warning ps-2 mb-3">¿Qué puedes hacer en esta página?</h3>
-                    <ul className="text-muted lh-lg">
-                        <li>Ver el catálogo de productos</li>
-                        <li>Ver si hay stock antes de ir a la tienda</li>
-                        <li>Crear tu cuenta de cliente o contratista</li>
-                        <li>Iniciar sesión para hacer pedidos</li>
-                    </ul>
-                </section>
-
-                <section className="mt-5 pt-3 border-top text-muted small">
-                    <p className="mb-1"><strong>Dirección:</strong> La Serena, Región de Coquimbo</p>
-                    <p className="mb-0"><strong>Horario:</strong> Lunes a Sábado de 9:00 a 19:00 hrs</p>
-                </section>
+                        <div className="portada__acciones">
+                            <Boton variant="warning" size="lg" onClick={onCatalogo}>Ver catálogo</Boton>
+                            {onRegister && (
+                                <Boton variant="outline-light" size="lg" onClick={onRegister}>Crear cuenta</Boton>
+                            )}
+                            {onLogin && (
+                                <Boton variant="link" size="lg" className="link-light" onClick={onLogin}>Iniciar sesión</Boton>
+                            )}
+                        </div>
+                    </div>
+                </Container>
             </section>
-        </div>
+
+            <section className="portada__ventajas" aria-label="Ventajas de comprar en El Tarugo">
+                <Container>
+                    <ul className="portada__ventajas-lista">
+                        {VENTAJAS.map((v) => (
+                            <li key={v.titulo}>
+                                <strong>{v.titulo}</strong>
+                                <span>{v.detalle}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </Container>
+            </section>
+        </>
     );
 }
 

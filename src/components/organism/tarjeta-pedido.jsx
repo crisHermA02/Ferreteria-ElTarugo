@@ -15,7 +15,7 @@ export function TarjetaPedido({ pedido }) {
 
   return (
     <>
-      <div className="card shadow-sm border-0 rounded-4 overflow-hidden mb-4">
+      <div className="card overflow-hidden mb-4">
         <div className="card-header bg-light d-flex flex-wrap justify-content-between align-items-center py-3 px-4 border-0">
           <div>
             <span className="fw-bold fs-5 me-3">Orden #{pedido.id}</span>

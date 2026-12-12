@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Table, Card, Badge, Modal, Alert } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { ModalUsuarioForm } from '../../components/molecules/ModalUsuarioForm'
 import { TarjetaMensaje } from '../../components/molecules/tarjeta-mensaje'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
@@ -82,15 +83,11 @@ export function UsuariosAdmin() {
 
   return (
     <PlantillaAdmin>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h2 className="h3 fw-bold mb-1">Gestión de Usuarios</h2>
-          <p className="text-muted m-0">Administra los usuarios registrados en la plataforma.</p>
-        </div>
+      <EncabezadoPagina titulo="Gestión de Usuarios" descripcion="Administra los usuarios registrados en la plataforma.">
         <Boton variant="warning" onClick={() => { setUsuarioEditar(null); setModalAbierto(true) }}>
           + Nuevo Usuario
         </Boton>
-      </div>
+      </EncabezadoPagina>
 
       {claveTemporal && (
         <Alert variant="warning" dismissible onClose={() => setClaveTemporal(null)}>
@@ -105,8 +102,9 @@ export function UsuariosAdmin() {
         </Alert>
       )}
 
-      <Card className="border-0 shadow-sm rounded-4">
+      <Card>
         <Card.Body className="p-0">
+          <div className="table-responsive">
           <Table hover className="align-middle mb-0">
             <thead className="table-dark">
               <tr>
@@ -128,15 +126,16 @@ export function UsuariosAdmin() {
                   </td>
                   <td className="text-end">
                     <div className="d-inline-flex gap-2">
-                      <Boton variant="outline-dark" onClick={() => navigate(`/admin/usuarios/${encodeURIComponent(u.email)}/pedidos`)}>Historial</Boton>
-                      <Boton variant="outline-primary" onClick={() => { setUsuarioEditar(u); setModalAbierto(true) }}>Editar</Boton>
-                      <Boton variant="outline-danger" onClick={() => setUsuarioEliminar(u)}>X</Boton>
+                      <Boton variant="outline-dark" size="sm" onClick={() => navigate(`/admin/usuarios/${encodeURIComponent(u.email)}/pedidos`)}>Historial</Boton>
+                      <Boton variant="outline-primary" size="sm" onClick={() => { setUsuarioEditar(u); setModalAbierto(true) }}>Editar</Boton>
+                      <Boton variant="outline-danger" size="sm" onClick={() => setUsuarioEliminar(u)}>X</Boton>
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </Table>
+          </div>
         </Card.Body>
       </Card>
 
