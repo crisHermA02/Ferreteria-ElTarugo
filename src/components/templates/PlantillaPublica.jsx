@@ -43,6 +43,7 @@ const esAdmin = Number(usuario?.rol) === 1 || Number(usuario?.id_rol) === 1 || u
         rutaActual={ubicacion.pathname}
         onBuscar={(texto) => navigate(`/buscar/${encodeURIComponent(texto)}`)}
       />
+      {props.portada}
       <Container as="main" className="tienda-main">
         {props.children}
       </Container>
