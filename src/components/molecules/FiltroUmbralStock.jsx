@@ -2,7 +2,7 @@ import { Card, Row, Col, Form } from 'react-bootstrap'
 
 export function FiltroUmbralStock({ busqueda, setBusqueda, umbral, setUmbral }) {
   return (
-    <Card className="border-0 shadow-sm rounded-4 mb-4">
+    <Card className="mb-4">
       <Card.Body className="p-3">
         <Row className="g-3 align-items-center">
           <Col md={7}>

@@ -18,7 +18,7 @@ titulo = 'Perfil del Administrador',
   onGuardar
 }) {
   return (
-    <Card className="border-0 shadow-sm rounded-4 h-100">
+    <Card className="h-100">
       <Card.Header className="bg-white border-0 pt-4 px-4">
         <h5 className="fw-bold m-0">{titulo}</h5>
       </Card.Header>

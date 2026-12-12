@@ -3,7 +3,7 @@ import { Table, Card, Button, Badge } from 'react-bootstrap'
 export function TablaCategorias({ categorias, onEditar, onEliminar, deshabilitado = false }) {
   if (categorias.length === 0) {
     return (
-      <Card className="border-0 shadow-sm rounded-4">
+      <Card>
         <Card.Body className="p-5 text-center text-muted">
           No hay categorías registradas en el sistema.
         </Card.Body>
@@ -12,7 +12,7 @@ export function TablaCategorias({ categorias, onEditar, onEliminar, deshabilitad
   }
 
   return (
-    <Card className="border-0 shadow-sm rounded-4 overflow-hidden">
+    <Card className="overflow-hidden">
       <Card.Body className="p-0">
         <div className="table-responsive">
           <Table hover className="align-middle mb-0">
