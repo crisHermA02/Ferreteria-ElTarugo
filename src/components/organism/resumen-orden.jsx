@@ -2,7 +2,7 @@ import { formatoPrecio } from '../../utils/formato'
 
 export function ResumenOrden({ items, totalPrecio }) {
     return (
-        <div className="card shadow-sm border-0 bg-light p-4">
+        <div className="card bg-light p-4">
             <h3 className="h5 fw-bold mb-3">Resumen de la orden</h3>
             <ul className="list-group list-group-flush mb-3 bg-transparent">
                 {items.map((item) => {
