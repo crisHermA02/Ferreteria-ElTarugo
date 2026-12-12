@@ -70,7 +70,7 @@ export function MapaUbicacion() {
     : `https://www.google.com/maps/search/?api=1&query=${UBICACION_TIENDA.lat},${UBICACION_TIENDA.lng}`
 
   return (
-    <div className="card shadow-sm border-0 overflow-hidden">
+    <div className="card overflow-hidden">
       <iframe
         title={`Ubicación ${UBICACION_TIENDA.nombre}`}
         src={urlMapaEmbed}

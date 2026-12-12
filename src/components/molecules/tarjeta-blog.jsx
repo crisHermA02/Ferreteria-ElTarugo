@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 export function TarjetaBlog({ id, titulo, resumen, fecha }) {
     return (
-        <article className="card shadow-sm border-0 h-100">
+        <article className="card h-100">
             <div className="card-body d-flex flex-column">
                 <span className="badge bg-light text-secondary mb-2 align-self-start">
                     {fecha}
