@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Button, Badge } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { TablaSolicitudes } from '../../components/molecules/tabla-solicitudes'
 import { PedidoService } from '../../services/pedidoService'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
@@ -48,17 +49,11 @@ export function HistorialUsuarioAdmin() {
 
   return (
     <PlantillaAdmin>
-      <div className="d-flex align-items-center gap-3 mb-4">
+      <EncabezadoPagina titulo="Historial de Solicitudes" descripcion={emailDecodificado}>
         <Button variant="outline-secondary" size="sm" onClick={() => navigate('/admin/usuarios')}>
           ← Volver a Usuarios
         </Button>
-        <div>
-          <h2 className="h3 fw-bold text-dark m-0">
-            Historial de Solicitudes
-          </h2>
-          <span className="text-muted small">{emailDecodificado}</span>
-        </div>
-      </div>
+      </EncabezadoPagina>
 
       {cargando ? (
         <p className="text-muted">Cargando historial desde el servidor...</p>

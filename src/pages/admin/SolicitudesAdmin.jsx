@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Badge, Alert, Spinner } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { FiltrosSolicitudes } from '../../components/molecules/filtro-solicitudes'
 import { TablaSolicitudes } from '../../components/molecules/tabla-solicitudes'
 import { ModalComprobante } from '../../components/organism/modalComprobante'
@@ -80,12 +81,10 @@ export function SolicitudesAdmin() {
 
   return (
     <PlantillaAdmin>
-      <div className="mb-4">
-        <h2 className="h3 fw-bold text-dark mb-1">Solicitudes Recibidas</h2>
-        <p className="text-muted m-0">
-          Revisa, gestiona y emite el comprobante oficial de cada pedido.
-        </p>
-      </div>
+      <EncabezadoPagina
+        titulo="Solicitudes Recibidas"
+        descripcion="Revisa, gestiona y emite el comprobante oficial de cada pedido."
+      />
 
       {error && (
         <Alert variant="danger" dismissible onClose={() => setError(null)}>

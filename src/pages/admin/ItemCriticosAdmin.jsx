@@ -1,4 +1,5 @@
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { FiltroUmbralStock } from '../../components/molecules/FiltroUmbralStock'
 import { TablaItemsCriticos } from '../../components/molecules/TablaItemsCriticos'
 import { useItemsCriticos } from '../../hooks/useItemsCriticos'
@@ -19,21 +20,14 @@ export function ItemsCriticosAdmin() {
 
   return (
     <PlantillaAdmin>
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <div>
-          <h2 className="h3 fw-bold text-dark mb-1">
-            Ítems Críticos y Reposición de Stock
-          </h2>
-          <p className="text-muted m-0">
-            Controla existencias bajas y reabastece productos directamente en el sistema.
-          </p>
-        </div>
-        <div>
-          <span className="badge bg-danger fs-6 px-3 py-2 rounded-pill">
-            {totalCriticos} ítems bajo umbral
-          </span>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Ítems Críticos y Reposición de Stock"
+        descripcion="Controla existencias bajas y reabastece productos directamente en el sistema."
+      >
+        <span className="badge bg-danger fs-6 px-3 py-2 rounded-pill">
+          {totalCriticos} ítems bajo umbral
+        </span>
+      </EncabezadoPagina>
 
       <FiltroUmbralStock
         busqueda={busqueda}

@@ -2,6 +2,7 @@ import { useAuth } from '../../context/AuthContext'
 import { Link } from 'react-router-dom'
 import { Row, Col, Card } from 'react-bootstrap'
 import { PlantillaAdmin } from '../../components/templates/PlantillaAdmin'
+import { EncabezadoPagina } from '../../components/atoms/encabezado-pagina'
 import { useTituloPagina } from '../../hooks/useTituloPagina'
 import { useTableroAdmin } from '../../hooks/useTableroAdmin'
 
@@ -47,15 +48,15 @@ export function TableroAdmin() {
 
   return (
     <PlantillaAdmin>
-      <div className="mb-4">
-        <h2 className="h3 fw-bold text-dark mb-1">Resumen General</h2>
-        <p className="text-muted m-0">Estado del sistema y accesos directos a los módulos de gestión.</p>
-      </div>
+      <EncabezadoPagina
+        titulo="Resumen General"
+        descripcion="Estado del sistema y accesos directos a los módulos de gestión."
+      />
 
       <Row className="g-4 mb-4">
         {tarjetas.map((t, idx) => (
           <Col key={idx} sm={6} xl={esAdmin ? 3 : 4}>
-            <Card className="border-0 shadow-sm rounded-4 h-100">
+            <Card className="h-100">
               <Card.Body className="p-4 d-flex flex-column justify-content-between">
                 <div className="d-flex justify-content-between align-items-start mb-3">
                   <div>
