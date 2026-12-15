@@ -5,7 +5,7 @@ export function ComprobanteEncabezado({ estado, fecha }) {
         <h4 className="fw-bold text-dark m-0">Ferretería El Tarugo</h4>
         <small className="text-muted d-block">R.U.T.: 76.543.210-K</small>
         <small className="text-muted d-block">
-          Avenida Balmaceda 1234, La Serena, Chile
+          La Serena, Región de Coquimbo
         </small>
       </div>
       <div className="text-end">

@@ -21,7 +21,7 @@ function TarjetaBienvenida({ onLogin, onRegister, onCatalogo }) {
                             Vendemos materiales de construcción, herramientas, pinturas, gasfitería, electricidad y mucho más.
                         </p>
                         <p className="portada__dato">
-                            ¡Ya llevamos 22 años trabajando y tenemos más de 800 productos en nuestro catálogo!
+                            ¡Ya llevamos 22 años trabajando y tenemos 85 productos en nuestro catálogo!
                         </p>
 
                         <div className="portada__acciones">
