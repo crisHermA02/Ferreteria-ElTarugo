@@ -31,6 +31,7 @@ export function Inicio() {
             onCatalogo={() => navigate("/catalogo")}
             onLogin={usuario ? undefined : () => navigate("/login")}
             onRegister={usuario ? undefined : () => navigate("/registro")}
+            totalProductos={productosCtx.productos.length}
         />
     )
 

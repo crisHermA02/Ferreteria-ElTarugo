@@ -3,9 +3,11 @@ import { PlantillaPublica } from '../components/templates/PlantillaPublica'
 import { EncabezadoPagina } from '../components/atoms/encabezado-pagina'
 import TarjetaBienvenida from '../components/molecules/tarjeta-bienvenida'
 import { useTituloPagina } from '../hooks/useTituloPagina'
+import { useProductos } from '../context/ProductosContext'
 
 export function Nosotros() {
     const navigate = useNavigate()
+    const { productos } = useProductos()
     useTituloPagina('Nosotros')
 
     return (
@@ -16,11 +18,12 @@ export function Nosotros() {
             />
 
             <TarjetaBienvenida
+                totalProductos={productos.length}
                 onCatalogo={() => navigate('/catalogo')}
                 onLogin={() => navigate('/login')}
                 onRegister={() => navigate('/registro')}
             />
-
+            
             <div className="row g-4 mt-4">
                 <div className="col-md-4">
                     <div className="card h-100 shadow-sm">
