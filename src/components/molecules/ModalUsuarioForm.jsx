@@ -4,7 +4,7 @@ const ROLES_POR_ID = {
   1: 'Administrador',
   2: 'Cliente',
   3: 'Contratista',
-  4: 'Vendedor'
+  7: 'Vendedor'
 }
 
 export function ModalUsuarioForm({ show, onHide, usuario, onGuardar }) {

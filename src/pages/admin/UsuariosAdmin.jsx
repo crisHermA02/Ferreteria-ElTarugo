@@ -23,7 +23,7 @@ const NOMBRES_ROLES = {
   1: 'Administrador',
   2: 'Cliente',
   3: 'Contratista',
-  4: 'Vendedor'
+  7: 'Vendedor'
 }
 
 export function UsuariosAdmin() {
