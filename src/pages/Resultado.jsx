@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { PlantillaPublica } from '../components/templates/PlantillaPublica'
@@ -45,18 +46,25 @@ export function Resultado() {
   }, [consultar])
 
   const estadoPago = pedido?.pago.estado
+
   useEffect(() => {
-    if (estadoPago === 'Aprobado' && localStorage.getItem(CLAVE_PEDIDO_EN_PAGO) === String(pedido.id)) {
+    if (
+      estadoPago === 'Aprobado' &&
+      localStorage.getItem(CLAVE_PEDIDO_EN_PAGO) === String(pedido.id)
+    ) {
       localStorage.removeItem(CLAVE_PEDIDO_EN_PAGO)
       clear()
     }
   }, [estadoPago, pedido, clear])
 
   const irAPedidos = (
-    <Boton variant="outline-secondary" onClick={() => navigate('/mis-pedidos')}>Ver mis pedidos</Boton>
+    <Boton variant="outline-secondary" onClick={() => navigate('/mis-pedidos')}>
+      Ver mis pedidos
+    </Boton>
   )
 
   let contenido
+
   if (cargando) {
     contenido = <TarjetaMensaje titulo="Consultando tu pago..." />
   } else if (!pedido) {
@@ -91,7 +99,9 @@ export function Resultado() {
         titulo="El pago no se completó"
         descripcion={`${MOTIVOS[estadoPago] || ''} Orden ${pedido.numeroOrden}. Tu carrito sigue guardado.`}
       >
-        <Boton variant="warning" onClick={() => navigate('/checkout')}>Volver a intentar</Boton>
+        <Boton variant="warning" onClick={() => navigate('/checkout')}>
+          Volver a intentar
+        </Boton>
       </TarjetaMensaje>
     )
   }
@@ -101,6 +111,7 @@ export function Resultado() {
 
 function Comprobante({ pedido, children }) {
   const { pago } = pedido
+
   const datos = [
     ['Comercio', 'Ferretería El Tarugo'],
     ['Orden de compra', pedido.numeroOrden],
@@ -140,6 +151,7 @@ function Comprobante({ pedido, children }) {
             <span>-{formatoPrecio(pedido.descuento)}</span>
           </div>
         )}
+
         <div className="d-flex justify-content-between fw-bold fs-5 mb-4">
           <span>Total pagado</span>
           <span>{formatoPrecio(pedido.total)}</span>
