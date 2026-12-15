@@ -1,19 +1,24 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import * as productoService from '../services/productoService'
+import { obtenerMensajeError } from '../services/api'
 
 const ProductosContext = createContext(null)
 
 export function ProductosProvider(props) {
   const [productos, setProductos] = useState([])
   const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
 
   const recargar = useCallback(async () => {
     setCargando(true)
+    setError('')
     try {
       const lista = await productoService.listarProductos()
       setProductos(lista)
-    } catch (error) {
-      console.error('Error al cargar productos desde API:', error)
+    } catch (err) {
+      const mensaje = obtenerMensajeError(err)
+      setError(mensaje)
+      console.error('Error al cargar productos desde API:', mensaje)
     } finally {
       setCargando(false)
     }
@@ -41,7 +46,7 @@ export function ProductosProvider(props) {
   }
 
   return (
-    <ProductosContext.Provider value={{ productos, cargando, recargar, crear, actualizar, eliminar }}>
+    <ProductosContext.Provider value={{ productos, cargando, error, recargar, crear, actualizar, eliminar }}>
       {props.children}
     </ProductosContext.Provider>
   )
