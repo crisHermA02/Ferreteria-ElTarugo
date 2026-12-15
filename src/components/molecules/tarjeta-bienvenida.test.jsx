@@ -29,4 +29,14 @@ describe('TarjetaBienvenida', () => {
     await userEvent.click(screen.getByRole('button', { name: /crear cuenta/i }))
     expect(onRegister).toHaveBeenCalledTimes(1)
   })
+  
+  it('Muestra la cantidad de productos cuando recibe el total', () => {
+    render(<TarjetaBienvenida totalProductos={85} />)
+    expect(screen.getByText(/tenemos 85 productos/i)).toBeInTheDocument()
+  })
+
+  it('No menciona la cantidad de productos si el total no está disponible', () => {
+    render(<TarjetaBienvenida />)
+    expect(screen.queryByText(/tenemos .* productos/i)).not.toBeInTheDocument()
+  })
 })

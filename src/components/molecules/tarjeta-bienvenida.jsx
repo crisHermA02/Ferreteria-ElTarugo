@@ -7,7 +7,7 @@ const VENTAJAS = [
     { titulo: "Horario de atención", detalle: "Lunes a Sábado de 9:00 a 19:00 hrs" },
 ];
 
-function TarjetaBienvenida({ onLogin, onRegister, onCatalogo }) {
+function TarjetaBienvenida({ onLogin, onRegister, onCatalogo, totalProductos = 0 }) {
     return (
         <>
             <section className="portada" aria-labelledby="portada-titulo">
@@ -21,7 +21,8 @@ function TarjetaBienvenida({ onLogin, onRegister, onCatalogo }) {
                             Vendemos materiales de construcción, herramientas, pinturas, gasfitería, electricidad y mucho más.
                         </p>
                         <p className="portada__dato">
-                            ¡Ya llevamos 22 años trabajando y tenemos 85 productos en nuestro catálogo!
+                            ¡Ya llevamos 22 años trabajando
+                            {totalProductos > 0 ? ` y tenemos ${totalProductos} productos en nuestro catálogo` : ''}!
                         </p>
 
                         <div className="portada__acciones">
