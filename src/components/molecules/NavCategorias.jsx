@@ -43,6 +43,17 @@ export function NavCategorias({ categorias = [], rutaActual, ir }) {
 
           <li className="nav-item ms-lg-auto border-start ps-2">
             <a
+              className={obtenerClaseCategoria(rutaActual === '/contacto')}
+              aria-current={rutaActual === '/contacto' ? 'page' : undefined}
+              href="/contacto"
+              onClick={(e) => ir(e, '/contacto')}
+            >
+              Contacto
+            </a>
+          </li>
+
+          <li className="nav-item">
+            <a
               className={obtenerClaseCategoria(rutaActual === '/blog')}
               aria-current={rutaActual === '/blog' ? 'page' : undefined}
               href="/blog"

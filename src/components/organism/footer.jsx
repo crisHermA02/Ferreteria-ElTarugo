@@ -17,17 +17,21 @@ export function Footer() {
 
                     <Col sm={6} md={4}>
                         <p className="fw-bold text-warning mb-2">Contacto</p>
-                        <ul className="list-unstyled small mb-0">
+                        <ul className="list-unstyled small mb-2">
                             <li className="mb-1"><strong>Dirección:</strong> La Serena, Región de Coquimbo</li>
                             <li className="mb-1"><strong>Teléfono:</strong> +56 51 234 5678</li>
                             <li className="mb-1"><strong>Correo:</strong> contacto@eltarugo.cl</li>
                             <li><strong>Horario:</strong> Lunes a Sábado de 9:00 a 19:00 hrs</li>
                         </ul>
+                        <Link to="/contacto" className="btn btn-sm btn-outline-warning">
+                            Enviar mensaje / Ver mapa
+                        </Link>
                     </Col>
 
                     <Col sm={6} md={3}>
-                        <p className="fw-bold text-warning mb-2">Tienda</p>
+                        <p className="fw-bold text-warning mb-2">Navegación</p>
                         <ul className="list-unstyled small mb-0">
+                            <li className="mb-1"><Link to="/nosotros" className="link-light text-decoration-none">Nosotros</Link></li>
                             <li className="mb-1"><Link to="/catalogo" className="link-light text-decoration-none">Catálogo</Link></li>
                             <li className="mb-1"><Link to="/ofertas" className="link-light text-decoration-none">Ofertas</Link></li>
                             <li className="mb-1"><Link to="/blog" className="link-light text-decoration-none">Blog y Consejos</Link></li>
