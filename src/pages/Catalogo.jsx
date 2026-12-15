@@ -49,7 +49,9 @@ export default function Catalogo() {
         descripcion={
           cargando
             ? 'Cargando catálogo...'
-            : `${visibles.length} productos${visibles.length > 0 ? ` · Página ${paginaActual} de ${totalPaginas}` : ''}`
+            : error
+              ? 'Catálogo no disponible por el momento'
+              : `${visibles.length} productos${visibles.length > 0 ? ` · Página ${paginaActual} de ${totalPaginas}` : ''}`
         }
       />
 
