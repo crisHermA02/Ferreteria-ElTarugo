@@ -20,7 +20,7 @@ export function NavMenuUsuario({ usuario, ir, logout }) {
 
     const esAdmin = idRol === 1 || rolTexto === 'admin' || rolTexto === 'administrador'
     const esContratista = idRol === 3 || rolTexto === 'contratista'
-    const esVendedor = idRol === 4 || rolTexto === 'vendedor'
+    const esVendedor = idRol === 7 || rolTexto === 'vendedor'
     const esStaff = esAdmin || esVendedor
 
     const nombreRol = esAdmin

@@ -85,7 +85,7 @@ export function AuthProvider({ children }) {
 
     const esAdmin = Boolean(usuario) && (idRol === 1 || rolTexto === 'admin' || rolTexto === 'administrador')
     const esContratista = Boolean(usuario) && (idRol === 3 || rolTexto === 'contratista')
-    const esVendedor = Boolean(usuario) && (idRol === 4 || rolTexto === 'vendedor')
+    const esVendedor = Boolean(usuario) && (idRol === 7 || rolTexto === 'vendedor')
     const esCliente = Boolean(usuario) && !esAdmin && !esContratista && !esVendedor
     const esStaff = esAdmin || esVendedor
 

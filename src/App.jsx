@@ -23,7 +23,7 @@ import UsuariosAdmin from './pages/admin/UsuariosAdmin'
 import HistorialUsuarioAdmin from './pages/admin/HistorialUsuarioAdmin'
 import ReportesPerfilAdmin from './pages/admin/ReportesPerfilAdmin'
 
-const ROLES_STAFF = [1, 4, 'administrador', 'admin', 'vendedor']
+const ROLES_STAFF = [1, 7, 'administrador', 'admin', 'vendedor']
 
 export default function App() {
   return (
