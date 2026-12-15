@@ -7,6 +7,7 @@ import { Boton } from '../components/atoms/boton'
 import { useTituloPagina } from '../hooks/useTituloPagina'
 import { validarObligatorio, validarEmail } from '../utils/validaciones'
 import { MapaUbicacion } from '../components/molecules/MapaUbicacion'
+import { api, obtenerMensajeError } from '../services/api'
 
 export function Contacto() {
   useTituloPagina('Contacto')
@@ -16,9 +17,13 @@ export function Contacto() {
   const [mensaje, setMensaje] = useState('')
   const [errores, setErrores] = useState({})
   const [enviado, setEnviado] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [errorEnvio, setErrorEnvio] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setEnviado(false)
+    setErrorEnvio('')
 
     const nuevosErrores = {
       nombre: validarObligatorio(nombre, 'El nombre es obligatorio.'),
@@ -30,12 +35,24 @@ export function Contacto() {
 
     const sinErrores = Object.values(nuevosErrores).every((err) => err === '')
 
-    if (sinErrores) {
+    if (!sinErrores) return
+
+    try {
+      setEnviando(true)
+      await api.post('/contacto', {
+        nombre: nombre.trim(),
+        correo: email.trim(),
+        mensaje: mensaje.trim(),
+      })
       setEnviado(true)
       setNombre('')
       setEmail('')
       setMensaje('')
       setErrores({})
+    } catch (err) {
+      setErrorEnvio(obtenerMensajeError(err))
+    } finally {
+      setEnviando(false)
     }
   }
 
@@ -52,6 +69,12 @@ export function Contacto() {
               {enviado && (
                 <div className="alert alert-success" role="alert">
                   ¡Gracias por contactarnos! Te responderemos a la brevedad.
+                </div>
+              )}
+
+              {errorEnvio && (
+                <div className="alert alert-danger" role="alert">
+                  {errorEnvio}
                 </div>
               )}
 
@@ -89,8 +112,8 @@ export function Contacto() {
                 </Form.Group>
 
                 <div className="d-grid mt-4">
-                  <Boton type="submit" variant="warning">
-                    Enviar mensaje
+                  <Boton type="submit" variant="warning" disabled={enviando}>
+                    {enviando ? 'Enviando...' : 'Enviar mensaje'}
                   </Boton>
                 </div>
               </Form>
