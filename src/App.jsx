@@ -6,6 +6,7 @@ import Producto from './pages/Producto'
 import Carrito from './pages/Carrito'
 import Login from './pages/login'
 import Registro from './pages/Registro'
+import Nosotros from './pages/Nosotros'
 import NoEncontrada from './pages/NoEncontrada'
 import Contacto from './pages/Contacto'
 import Blog from './pages/Blog'
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/carrito" element={<Carrito />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
+        <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/ofertas" element={<Ofertas />} />

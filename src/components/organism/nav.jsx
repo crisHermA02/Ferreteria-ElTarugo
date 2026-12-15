@@ -37,8 +37,8 @@ export function Navbar(props) {
 
           <BarraBootstrap.Collapse id="menu-principal">
             <Nav className="gap-2 align-items-lg-center mt-3 mt-lg-0 ms-lg-auto">
-              <Nav.Link href="/" onClick={(e) => ir(e, '/')}>Nosotros</Nav.Link>
-              
+              <Nav.Link href="/nosotros" onClick={(e) => ir(e, '/nosotros')}>Nosotros</Nav.Link>
+
               <NavMenuUsuario usuario={usuario} ir={ir} logout={logout} />
 
               <a
