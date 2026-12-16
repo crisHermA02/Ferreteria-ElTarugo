@@ -8,6 +8,11 @@ export const PedidoService = {
     return data
   },
 
+  async obtener(idPedido) {
+    const { data } = await api.get(`/pedidos/${encodeURIComponent(idPedido)}`)
+    return mapearPedidoDesdeApi(data)
+  },
+
   async listarTodos() {
     const { data } = await api.get('/pedidos')
     return Array.isArray(data) ? data.map(mapearPedidoDesdeApi) : []

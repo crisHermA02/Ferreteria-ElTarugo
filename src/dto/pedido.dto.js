@@ -22,6 +22,14 @@ export function mapearPedidoDesdeApi(p) {
       telefono: p.telefono_user || '',
       direccion: direccionArmada || 'Retiro en tienda'
     },
+    pago: {
+      estado: p.estado_pago,
+      fecha: p.fecha_pago,
+      codigoAutorizacion: p.codigo_autorizacion,
+      tipoPago: p.tipo_pago,
+      cuotas: p.cuotas,
+      ultimosDigitos: p.ultimos_digitos
+    },
     items: (p.items || []).map((item) => ({
       cantidad: Number(item.cantidad),
       producto: {
@@ -43,7 +51,7 @@ export function mapearPedidoParaCrear({ items,
   direccion,
   tipoDocumento,
   tipo_documento,
-  metodoPago = 'Transferencia' }) {
+  metodoPago = 'Webpay' }) {
   return {
     direccion: direccion.trim(),
     tipo_documento: tipo_documento || tipoDocumento || 'Boleta',

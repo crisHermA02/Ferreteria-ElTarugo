@@ -28,6 +28,7 @@ export function Checkout() {
         descuentoContratista,
         totalFinal,
         errores,
+        errorPago,
         enviando,
         manejarEnvio
     } = useCheckout()
@@ -107,6 +108,7 @@ export function Checkout() {
                         <div className="card p-4">
                             <h3 className="h5 fw-bold mb-4">Datos del Cliente</h3>
                             <form onSubmit={manejarEnvio} noValidate>
+                                {errorPago && <Alert variant="danger">{errorPago}</Alert>}
                                 <CampoFormulario
                                     id="chk-nombre"
                                     etiqueta="Nombre completo"
@@ -167,7 +169,7 @@ export function Checkout() {
                                         Volver al carro
                                     </button>
                                     <Boton type="submit" variant="warning" className="px-5 fw-bold" disabled={enviando}>
-                                        {enviando ? 'Procesando solicitud...' : 'Pagar y Confirmar'}
+                                        {enviando ? 'Abriendo Webpay...' : 'Pagar con Webpay'}
                                     </Boton>
                                 </div>
                             </form>

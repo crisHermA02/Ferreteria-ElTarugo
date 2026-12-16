@@ -43,7 +43,7 @@ export default function App() {
         <Route path="/blog" element={<Blog />} />
         <Route path="/ofertas" element={<Ofertas />} />
         <Route path="/checkout" element={<RutaProtegida><Checkout /></RutaProtegida>} />
-        <Route path="/resultado" element={<Resultado />} />
+        <Route path="/resultado" element={<RutaProtegida><Resultado /></RutaProtegida>} />
         <Route path="/mis-pedidos" element={<RutaProtegida><MisPedidos /></RutaProtegida>} />
         <Route path="/perfil" element={<RutaProtegida><Perfil /></RutaProtegida>} />
 

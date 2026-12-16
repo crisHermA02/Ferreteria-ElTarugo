@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCarrito } from '../context/CarritoContext'
-import { useProductos } from '../context/ProductosContext'
 import { useAuth } from '../context/AuthContext'
 import { PedidoService } from '../services/pedidoService'
+import { obtenerMensajeError } from '../services/api'
+import { redirigirAWebpay, CLAVE_PEDIDO_EN_PAGO } from '../utils/webpay'
 import { validarObligatorio, validarEmail } from '../utils/validaciones'
 
 export function useCheckout() {
     const carrito = useCarrito()
-    const productosCtx = useProductos()
     const navigate = useNavigate()
     const { usuario, esContratista, esAdmin} = useAuth()
 
@@ -20,6 +20,13 @@ export function useCheckout() {
     const [tipoDocumento, setTipoDocumento] = useState(esContratista ? 'Factura' : 'Boleta')
     const [errores, setErrores] = useState({})
     const [enviando, setEnviando] = useState(false)
+    const [errorPago, setErrorPago] = useState('')
+
+    useEffect(() => {
+        const alVolver = (e) => { if (e.persisted) setEnviando(false) }
+        window.addEventListener('pageshow', alVolver)
+        return () => window.removeEventListener('pageshow', alVolver)
+    }, [])
 
     useEffect(() => {
         if (usuario) {
@@ -62,6 +69,7 @@ export function useCheckout() {
 
         try {
             setEnviando(true)
+            setErrorPago('')
             const documentoEnviar = esContratista
                 ? 'Factura'
                 : puedePedirFactura
@@ -74,16 +82,18 @@ export function useCheckout() {
                 tipo_documento: documentoEnviar
             })
 
-            await productosCtx.recargar()
+            const { pedido, webpay } = respuesta
+            if (!webpay?.url || !webpay?.token) {
+                setErrorPago('No se pudo iniciar Webpay. Revisa Mis Pedidos antes de volver a intentar.')
+                setEnviando(false)
+                return
+            }
 
-            const numeroOrden = respuesta.pedido?.numero_orden || respuesta.pedido?.id_pedido
-            const totalConfirmado = respuesta.pedido?.total ?? respuesta.pedido?.total_pedido ?? totalFinal
-            carrito.clear()
-            navigate(`/resultado?estado=exito&orden=${numeroOrden}&total=${totalConfirmado}`)
+            localStorage.setItem(CLAVE_PEDIDO_EN_PAGO, String(pedido.id_pedido))
+            redirigirAWebpay(webpay)
         } catch (error) {
             console.error('Error al procesar checkout:', error)
-            navigate('/resultado?estado=error')
-        } finally {
+            setErrorPago(obtenerMensajeError(error))
             setEnviando(false)
         }
     }
@@ -105,6 +115,7 @@ export function useCheckout() {
         descuentoContratista,
         totalFinal,
         errores,
+        errorPago,
         enviando,
         manejarEnvio
     }
