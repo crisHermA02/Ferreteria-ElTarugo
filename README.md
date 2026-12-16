@@ -5,11 +5,13 @@
 **Ferretería El Tarugo** (anteriormente caso "Ferretería Los Maestros") es un negocio familiar con 22 años de trayectoria física. Este proyecto representa su transformación digital, llevando la tienda a la era moderna mediante el desarrollo de una plataforma web (E-commerce) robusta, rápida y responsiva, integrada en tiempo real con una API REST y base de datos PostgreSQL.
 
 ### Funcionalidades Principales
-- **Gestión de Usuarios y Autenticación:** Sistema de registro, inicio de sesión con tokens JWT, perfiles y control de acceso por roles (Administrador, Cliente, Contratista).
-- **Experiencia de Compra:** Catálogo interactivo con búsqueda y filtros por categoría, vista detallada de productos, sección de ofertas y carrito de compras dinámico.
-- **Checkout y Gestión de Pedidos:** Proceso de compra conectado al backend transaccional con descuento automático de stock e historial de pedidos para usuarios y administradores.
-- **Panel Administrativo:** Dashboard con métricas en tiempo real, gestión de solicitudes, administración de catálogo y stock, alertas de ítems críticos, categorías, usuarios y reportes.
-- **Contacto:** Canales de comunicación directa e información de la tienda.
+- **Gestión de Usuarios y Autenticación:** Registro, inicio de sesión con tokens JWT, perfiles y control de acceso por roles (Administrador, Cliente, Contratista y Vendedor). La sesión se revalida contra el backend al cargar la aplicación.
+- **Experiencia de Compra:** Catálogo interactivo con búsqueda y filtros por categoría, vista detallada de productos, sección de ofertas y carrito de compras dinámico (persistido en el navegador).
+- **Checkout con Webpay:** El pedido se crea en el backend con estado *Pendiente* y el cliente paga en Webpay Plus. Al volver, la página de resultado muestra el comprobante (pago aprobado) o el motivo (rechazado, anulado o expirado). El stock se descuenta al crear el pedido y se devuelve si el pago no se completa.
+- **Pedidos:** Historial de pedidos para el usuario y comprobante imprimible. Los contratistas reciben descuento automático y pueden pedir factura.
+- **Panel Administrativo:** Dashboard con métricas, gestión de solicitudes, administración de catálogo y stock, alertas de ítems críticos, categorías, usuarios y reportes.
+- **Contacto, Nosotros y Blog:** Formulario de contacto conectado a la API (con estados de carga y error), mapa de ubicación de la tienda e información del negocio.
+- **Tolerancia a fallos:** Si el backend no responde, el catálogo muestra un mensaje de error en lugar de quedar en blanco.
 
 ---
 
@@ -23,17 +25,54 @@
 ## Stack Tecnológico
 Este proyecto fue construido utilizando herramientas modernas de desarrollo web:
 
-- **Core:** React.js + Vite
-- **Enrutamiento:** React Router DOM
-- **Estilos y UI:** React Bootstrap (Bootstrap 5)
-- **Cliente HTTP y Autenticación:** Axios con interceptores JWT (`Bearer Token`)
+- **Core:** React 19 + Vite 8
+- **Enrutamiento:** React Router DOM 7
+- **Estilos y UI:** React Bootstrap (Bootstrap 5) y tipografía Inter (`@fontsource-variable/inter`)
+- **Cliente HTTP y Autenticación:** Axios con interceptor JWT (`Bearer Token`)
 - **Gestión de Estado:** React Context API (`AuthContext`, `ProductosContext`, `CarritoContext`)
+- **Pagos:** Webpay Plus (Transbank), integrado en el backend
 - **Testing:** Vitest & React Testing Library
+- **Calidad de código:** oxlint
 
 ---
 
 ### Repositorio de Backend
 - https://github.com/crisHermA02/backend-eltarugo
+
+El backend es una API REST (Node.js + Express + PostgreSQL) con documentación Swagger en `http://<URL_BACKEND>:3000/api-docs`. Las instrucciones de la base de datos, las migraciones y las variables de entorno del servidor están en el README de ese repositorio.
+
+---
+
+## Roles y Acceso a Rutas
+Los roles se guardan en la tabla `roles` de la base de datos, compartida con otra aplicación. Por eso los identificadores 4, 5 y 6 pertenecen a esa otra aplicación y El Tarugo no los utiliza.
+
+| id_rol | Rol | Uso en El Tarugo |
+|:------:|-----|------------------|
+| 1 | Administrador | Acceso total al panel, incluida la gestión de usuarios |
+| 2 | Cliente | Compra, pedidos propios y perfil |
+| 3 | Contratista | Igual que Cliente, con descuento y factura |
+| 7 | Vendedor | Compra y panel de gestión, sin gestión de usuarios |
+
+| Tipo de ruta | Rutas | Quién accede |
+|--------------|-------|--------------|
+| Pública | `/`, `/catalogo`, `/categoria/:nombre`, `/buscar/:texto`, `/producto/:id`, `/carrito`, `/ofertas`, `/nosotros`, `/blog`, `/contacto`, `/login`, `/registro` | Cualquier visitante |
+| Con sesión | `/checkout`, `/resultado`, `/mis-pedidos`, `/perfil` | Usuario autenticado |
+| Panel (personal) | `/admin`, `/admin/solicitudes`, `/admin/catalogo`, `/admin/items-criticos`, `/admin/categorias`, `/admin/reportes` | Administrador y Vendedor |
+| Solo administrador | `/admin/usuarios`, `/admin/usuarios/:email/pedidos` | Administrador |
+| No encontrada | `*` | Cualquier visitante |
+
+`RutaProtegida` espera a que se revalide la sesión antes de decidir: sin sesión redirige a `/login`, y con un rol no permitido redirige al inicio. El registro desde la interfaz solo permite crear cuentas de Cliente y Contratista.
+
+---
+
+## Flujo de Pago (Webpay)
+1. En `/checkout` el usuario confirma sus datos y el frontend llama a `POST /pedidos`.
+2. El backend crea el pedido en estado *Pendiente*, descuenta el stock y devuelve `webpay: { url, token }`.
+3. El frontend envía un formulario `POST` con `token_ws` hacia Webpay (`src/utils/webpay.js`).
+4. Webpay devuelve al usuario al backend, que confirma o cierra el pago y redirige a `/resultado?id=<id_pedido>`.
+5. `/resultado` consulta el pedido y muestra el comprobante, la confirmación pendiente o el motivo de falla. El carrito se vacía solo cuando el pago queda aprobado.
+
+El backend usa el ambiente de integración de Transbank, por lo que solo funcionan las tarjetas de prueba publicadas en su documentación para desarrolladores.
 
 ---
 
@@ -45,32 +84,32 @@ src/
  ┣ assets/            # Archivos estáticos
  ┃ ┗ img/             # Imágenes locales (logos, banners, fotografías de productos)
  ┣ components/        # Interfaz de usuario (UI)
- ┃ ┣ atoms/           # Componentes básicos (Botones, Badges, Precios)
- ┃ ┣ molecules/       # Agrupaciones de átomos (Ítem individual, tarjetas, encabezados)
- ┃ ┣ organism/        # Secciones complejas (Grilla de catálogo, tablas admin, modales, navbars)
+ ┃ ┣ atoms/           # Componentes básicos (Botones, Badges, Precios, Encabezado de página)
+ ┃ ┣ molecules/       # Agrupaciones de átomos (Ítem individual, tarjetas, RutaProtegida, comprobantes)
+ ┃ ┣ organism/        # Secciones complejas (Grilla de catálogo, tablas admin, modales, navbar, footer)
  ┃ ┗ templates/       # Estructuras de página (PlantillaPublica, PlantillaAdmin)
  ┣ context/           # Estados globales de la aplicación (Auth, Carrito, Productos)
  ┣ data/              # Mapeo local de respaldo para rutas de imágenes de catálogo
  ┣ dto/               # Transformadores y normalizadores de datos (API <-> Frontend)
- ┣ hooks/             # Custom Hooks (useTituloPagina, useTableroAdmin, etc.)
- ┣ pages/             # Vistas principales públicas y administrativas renderizadas por el router
- ┣ services/          # Capa de comunicación con la API REST (api, productoService, pedidoService)
- ┣ utils/             # Funciones de utilidad (Filtros, formateadores, validaciones)
- ┣ App.jsx            # Componente raíz y configuración de Rutas protegidas
+ ┣ hooks/             # Custom Hooks (useCheckout, useTituloPagina, useTableroAdmin, etc.)
+ ┣ pages/             # Vistas públicas y administrativas renderizadas por el router
+ ┣ services/          # Capa de comunicación con la API REST (api, auth, producto, pedido, usuario, categoría)
+ ┣ styles/            # Hoja de estilos del sistema de diseño
+ ┣ utils/             # Funciones de utilidad (filtros, formateadores, validaciones, Webpay)
+ ┣ App.jsx            # Componente raíz y configuración de rutas protegidas
  ┗ main.jsx           # Punto de entrada de la aplicación
 ```
 
 ## Cobertura Test
+Las pruebas unitarias y de componentes cubren utilidades (filtros, formato, validaciones, categorías), servicios, componentes (botón, precio, ítem de carrito, tarjetas de producto y bienvenida, tabla de ítems críticos), el guardia de rutas `RutaProtegida` y la página de resultado de pago.
 
-<img width="1147" height="851" alt="Reporte de cobertura 1" src="https://github.com/user-attachments/assets/e585b2b6-ab95-4664-b99a-44313281c877" />
-<img width="1040" height="863" alt="Reporte de cobertura 2" src="https://github.com/user-attachments/assets/ab2b9e33-8ddb-422d-bb79-435efbcab091" />
-<img width="1153" height="339" alt="Reporte de cobertura 3" src="https://github.com/user-attachments/assets/fcbd30f3-9fc0-4738-9865-c5ab4987bfb5" />
 
 ## Cómo Ejecutar el Proyecto
 Sigue estos pasos para configurar y correr la aplicación en tu entorno local.
 
 ### Requisitos Previos
-Asegúrate de tener instalado **Node.js** (versión 18 o superior), **npm** y tener levantado el servidor backend.
+- **Node.js 22.12 o superior** (Vite 8 y Vitest 5 no funcionan con versiones anteriores) y **npm**.
+- El **servidor backend levantado** y con su base de datos migrada. Sin él, el catálogo mostrará un mensaje de error.
 
 ### Pasos de Instalación y Ejecución
 1. Clonar el repositorio:
@@ -83,7 +122,7 @@ Asegúrate de tener instalado **Node.js** (versión 18 o superior), **npm** y te
    ```
 3. Configurar la URL del backend creando un archivo `.env` en la raíz del proyecto:
    ```env
-   VITE_API_URL=http://<URL_BACKEND>:3000/api
+   VITE_API_URL=http://<URL_BACKEND>:3000/api/v1
    ```
 4. Levantar el servidor de desarrollo:
    ```bash
@@ -91,11 +130,12 @@ Asegúrate de tener instalado **Node.js** (versión 18 o superior), **npm** y te
    ```
 
 ### Comandos de Test y Compilación
-- **Ejecutar pruebas unitarias:** `npm run test`
+- **Ejecutar pruebas en modo observador:** `npm run test`
+- **Ejecutar pruebas una sola vez:** `npm run test:run`
 - **Generar reporte de cobertura de pruebas:** `npm run test:cov`
+- **Revisar el código con el linter:** `npm run lint`
 - **Compilar para producción:** `npm run build`
+- **Previsualizar la compilación:** `npm run preview`
 
 ## Material Complementario
 - https://drive.google.com/drive/folders/1O1AH67Dr2NBIZvCtvRHHtCrjQp7M-8Rw?usp=sharing
-
-
