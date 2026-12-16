@@ -101,8 +101,24 @@ src/
 ```
 
 ## Cobertura Test
-Las pruebas unitarias y de componentes cubren utilidades (filtros, formato, validaciones, categorías), servicios, componentes (botón, precio, ítem de carrito, tarjetas de producto y bienvenida, tabla de ítems críticos), el guardia de rutas `RutaProtegida` y la página de resultado de pago.
+Las pruebas se ejecutan con **Vitest** y **React Testing Library** (`npm run test:cov`). La última ejecución pasó **13 suites y 50 pruebas, todas en verde**, en unos 9 segundos.
 
+| Métrica | Cobertura global |
+|---------|:----------------:|
+| Sentencias | 28,48 % |
+| Ramas | 37,86 % |
+| Funciones | 22,7 % |
+| Líneas | 28,38 % |
+
+**Qué se prueba:**
+- **Rutas y permisos:** `RutaProtegida` (sin sesión, rol no permitido y acceso permitido) con 100 % de cobertura.
+- **Componentes:** `Boton`, `Precio`, ítem de carrito, tarjeta de producto, tarjeta de bienvenida y tabla de ítems críticos (100 % de líneas).
+- **Páginas:** estados de la página de resultado de pago (aprobado, pendiente y no completado).
+- **Servicios y utilidades:** `productoService`, validaciones, filtros, formato de precios y categorías.
+
+La cobertura global es moderada porque la medición incluye todos los componentes de interfaz que no tienen pruebas propias, como formularios, tablas y modales del panel. Las pruebas se concentraron en la lógica de acceso, las reglas de negocio del frontend y los componentes que más se reutilizan.
+
+<img width="506" height="805" alt="Reporte_vitest" src="https://github.com/user-attachments/assets/0ae05407-284b-4e08-b422-bcfcb4916032" />
 
 ## Cómo Ejecutar el Proyecto
 Sigue estos pasos para configurar y correr la aplicación en tu entorno local.
